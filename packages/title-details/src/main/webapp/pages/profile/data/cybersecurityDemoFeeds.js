@@ -159,7 +159,10 @@ export function filterDemoAssets(filters = {}) {
         if (mode === 'endpoints' && row.mode !== 'endpoints' && row.category !== 'Endpoint') {
             return false;
         }
-        if (mode === 'assets' && (row.mode === 'endpoints' || row.category === 'Endpoint')) {
+        // Hide a row from All Assets only when both signals say endpoint.
+        // A mixed row (endpoint mode with another category, or an asset categorized
+        // as Endpoint) stays here, and servers and network gear stay here too.
+        if (mode === 'assets' && row.category === 'Endpoint' && row.mode === 'endpoints') {
             return false;
         }
         if (entity && row.entity !== entity) return false;
