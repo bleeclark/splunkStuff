@@ -237,7 +237,7 @@ export function DrilldownApp({ pageId, title }) {
                     >
                         {metrics.map((feed) => (
                             <MetricCard
-                                key={`${feed.title}-${feed.last}-${applied.host}-${applied.label1}-${applied.label2}-${applied.label3}`}
+                                key={feed.title}
                                 feed={feed}
                             />
                         ))}
