@@ -2,7 +2,7 @@ import React from 'react';
 
 import LineChart from '../../../components/visualizations/LineChart';
 import { useContainerSize } from '../../../hooks/useContainerSize';
-import { PROFILE_DRILLDOWNS, PROFILE_EXTRA_KPIS } from '../data/cybersecurityDemoFeeds';
+import { PROFILE_DRILLDOWNS, PROFILE_EXTRA_KPIS, feedForSelection } from '../data/cybersecurityDemoFeeds';
 import { MUTED } from '../ProfileStyles';
 import StudioVizShell from './StudioVizShell';
 
@@ -97,16 +97,23 @@ function LargePanel({ feed, waiting }) {
 }
 
 /** Visualization grid on the Asset Details page. Works with MiniSpark, LargePanel, and demo feeds. */
-export default function AssetCloneVizLayout({ waiting = true }) {
-    const leftFeeds = PROFILE_DRILLDOWNS.slice(0, 3).map((d) => d.feed);
-    const midFeed = PROFILE_DRILLDOWNS[3]?.feed || PROFILE_EXTRA_KPIS[0];
-    const rightFeed = PROFILE_EXTRA_KPIS[1] || PROFILE_EXTRA_KPIS[0];
+export default function AssetCloneVizLayout({
+    waiting = true,
+    entity = '',
+    mode = 'assets',
+    filters = {},
+}) {
+    const shape = (feed) => feedForSelection(feed, waiting ? '' : entity, mode, filters);
+    const leftFeeds = PROFILE_DRILLDOWNS.slice(0, 3).map((d) => shape(d.feed));
+    const midFeed = shape(PROFILE_DRILLDOWNS[3]?.feed || PROFILE_EXTRA_KPIS[0]);
+    const rightFeed = shape(PROFILE_EXTRA_KPIS[1] || PROFILE_EXTRA_KPIS[0]);
+    const stamp = `${entity}-${mode}-${filters.facing}-${filters.category}-${filters.hosts}-${filters.devices}-${filters.search}`;
 
     return (
         <div
             style={{
                 display: 'grid',
-                gridTemplateColumns: 'minmax(200px, 0.9fr) minmax(240px, 1.35fr) minmax(240px, 1.35fr)',
+                gridTemplateColumns: 'minmax(0, 0.9fr) minmax(0, 1.35fr) minmax(0, 1.35fr)',
                 gap: 12,
                 marginBottom: 16,
                 alignItems: 'stretch',
@@ -114,11 +121,11 @@ export default function AssetCloneVizLayout({ waiting = true }) {
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {leftFeeds.map((feed) => (
-                    <MiniSpark key={feed.title} feed={feed} waiting={waiting} />
+                    <MiniSpark key={`${feed.title}-${stamp}`} feed={feed} waiting={waiting} />
                 ))}
             </div>
-            <LargePanel feed={midFeed} waiting={waiting} />
-            <LargePanel feed={rightFeed} waiting={waiting} />
+            <LargePanel key={`mid-${stamp}`} feed={midFeed} waiting={waiting} />
+            <LargePanel key={`right-${stamp}`} feed={rightFeed} waiting={waiting} />
         </div>
     );
 }

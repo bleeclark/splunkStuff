@@ -17,7 +17,7 @@ import {
     StandardSingleValueChart,
 } from '../../components/visualizations/StandardSplunkViz';
 import { useProfileData } from './hooks/useProfileData';
-import { getProfileStandardCharts, getTopChartTools, isProfileDemoMode } from './data/profileDemoFeeds';
+import { getProfileStandardCharts, isProfileDemoMode } from './data/profileDemoFeeds';
 import { ENTITY_OPTIONS, PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
 import {
     Page,
@@ -26,6 +26,7 @@ import {
     FilterLabel,
     ButtonRow,
     CardGrid,
+    ColumnPanel,
     VizCard,
     VizPanel,
     TabPanel,
@@ -82,13 +83,13 @@ function ProfileChrome({ entity, onEntityChange }) {
         <>
             <PageHeader title="Title Details" />
             <div className="ss-profile-entity-bar">
-                <div style={{ minWidth: 200, flex: '1 1 240px', maxWidth: 320 }}>
+                <div style={{ minWidth: 0, flex: '1 1 240px', maxWidth: 'min(320px, 100%)' }}>
                     <FilterLabel>Select an Entity</FilterLabel>
                     <div style={{ marginTop: 6 }}>
                         <Select
                             value={entity}
                             onChange={(e, { value }) => onEntityChange(value)}
-                            style={{ minWidth: 200, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             {ENTITY_OPTIONS.map((opt) => (
                                 <Select.Option
@@ -177,33 +178,27 @@ function ProfileChrome({ entity, onEntityChange }) {
     );
 }
 
+/** One visualization inside a column panel. Works with ColumnPanel on the profile tab. */
+function EmbeddedViz({ title, tools, children }) {
+    return (
+        <VizCard embedded title={title} tools={tools}>
+            <VizPanel height={VIZ_HEIGHT} background="transparent" overflow="hidden">
+                {children}
+            </VizPanel>
+        </VizCard>
+    );
+}
+
 /** Renders the profile chart grid: pies, area, column, and single values. Works with StandardSplunkViz, VizCard, and demo or live feeds. */
 function ProfileTabContent({ entity }) {
     const vizHeight = VIZ_HEIGHT;
     const { data, loading, error, status } = useProfileData('profile', entity || 'all');
     const viz = Array.isArray(data?.viz) ? data.viz : [];
     const standard = getProfileStandardCharts(entity || 'all');
-    const topTools = getTopChartTools();
     const demoMode = isProfileDemoMode();
 
-    const topPie = {
-        title: 'Assets',
-        href: TOP_LINKS.assets,
-        slices: standard.pie.slices,
-    };
-    const topLine = {
-        title: 'High Patches',
-        href: TOP_LINKS.high_patches,
-        values: standard.line.values,
-        times: standard.line.times,
-    };
-    const topSingle = {
-        title: 'Critical Patches',
-        href: TOP_LINKS.critical_patches,
-        values: (standard.singles && standard.singles[0] && standard.singles[0].values) || [],
-        times: (standard.singles && standard.singles[0] && standard.singles[0].times) || [],
-        unit: '%',
-    };
+    const singleUnit = (title) =>
+        title === 'SLA' || title === 'Errors' || title === 'Uptime' ? '%' : '';
 
     return (
         <TabPanel>
@@ -224,81 +219,118 @@ function ProfileTabContent({ entity }) {
                 empty={!loading && !error && viz.length === 0 && !standard.pie}
             />
 
-            <CardGrid columns={3}>
-                <VizCard headerBlue title={topPie.title} href={topPie.href} tools={topTools.assets}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardPieChart slices={topPie.slices} panelHeight={vizHeight} />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={topLine.title} href={topLine.href} tools={topTools.high}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardLineChart
-                            values={topLine.values}
-                            times={topLine.times}
-                            panelHeight={vizHeight}
-                            xAxisTitle="Time"
-                            yAxisTitle={topLine.unit || 'Count'}
-                        />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={topSingle.title} href={topSingle.href} tools={topTools.critical}>
-                    <VizPanel height={vizHeight} background="transparent">
+            <div className="ss-profile-columns" key={entity || 'all'}>
+                <ColumnPanel title="Assets" href={TOP_LINKS.assets}>
+                    <EmbeddedViz title={standard.pie.title} tools={standard.pie.tools}>
+                        <StandardPieChart slices={standard.pie.slices} panelHeight={vizHeight} fitWidth />
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.singles[0].title} tools={standard.singles[0].tools}>
                         <StandardSingleValueChart
-                            values={topSingle.values}
-                            times={topSingle.times}
-                            unit={topSingle.unit}
+                            values={standard.singles[0].values}
+                            times={standard.singles[0].times}
+                            unit={singleUnit(standard.singles[0].title)}
                             panelHeight={vizHeight}
+                            fitWidth
                         />
-                    </VizPanel>
-                </VizCard>
-            </CardGrid>
-
-            <CardGrid columns={3}>
-                <VizCard headerBlue title={standard.pie.title} tools={standard.pie.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardPieChart slices={standard.pie.slices} panelHeight={vizHeight} />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={standard.line.title} tools={standard.line.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.moreSingles[0].title} tools={standard.moreSingles[0].tools}>
+                        <StandardSingleValueChart
+                            values={standard.moreSingles[0].values}
+                            times={standard.moreSingles[0].times}
+                            unit={singleUnit(standard.moreSingles[0].title)}
+                            panelHeight={vizHeight}
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="High Patches" href={TOP_LINKS.high_patches}>
+                    <EmbeddedViz title={standard.line.title} tools={standard.line.tools}>
                         <StandardLineChart
                             values={standard.line.values}
                             times={standard.line.times}
                             panelHeight={vizHeight}
                             xAxisTitle="Time"
                             yAxisTitle={standard.line.unit || 'Count'}
+                            fitWidth
                         />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={standard.column.title} tools={standard.column.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.singles[1].title} tools={standard.singles[1].tools}>
+                        <StandardSingleValueChart
+                            values={standard.singles[1].values}
+                            times={standard.singles[1].times}
+                            unit={singleUnit(standard.singles[1].title)}
+                            panelHeight={vizHeight}
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.moreSingles[1].title} tools={standard.moreSingles[1].tools}>
+                        <StandardSingleValueChart
+                            values={standard.moreSingles[1].values}
+                            times={standard.moreSingles[1].times}
+                            unit={singleUnit(standard.moreSingles[1].title)}
+                            panelHeight={vizHeight}
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Critical Patches" href={TOP_LINKS.critical_patches}>
+                    <EmbeddedViz title={standard.column.title} tools={standard.column.tools}>
                         <StandardColumnChart
                             values={standard.column.values}
                             times={standard.column.times}
                             panelHeight={vizHeight}
                             xAxisTitle="Time"
                             yAxisTitle={standard.column.unit || 'Count'}
+                            fitWidth
                         />
-                    </VizPanel>
-                </VizCard>
-            </CardGrid>
-
-            <CardGrid columns={3}>
-                {(standard.singles || []).map((feed) => (
-                    <VizCard key={feed.title} headerBlue title={feed.title} tools={feed.tools}>
-                        <VizPanel height={vizHeight} background="transparent">
-                            <StandardSingleValueChart
-                                values={feed.values}
-                                times={feed.times}
-                                unit={
-                                    feed.title === 'Service level' || feed.title === 'SLA' ? '%' : ''
-                                }
-                                panelHeight={vizHeight}
-                            />
-                        </VizPanel>
-                    </VizCard>
-                ))}
-            </CardGrid>
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.singles[2].title} tools={standard.singles[2].tools}>
+                        <StandardSingleValueChart
+                            values={standard.singles[2].values}
+                            times={standard.singles[2].times}
+                            unit={singleUnit(standard.singles[2].title)}
+                            panelHeight={vizHeight}
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.moreSingles[2].title} tools={standard.moreSingles[2].tools}>
+                        <StandardSingleValueChart
+                            values={standard.moreSingles[2].values}
+                            times={standard.moreSingles[2].times}
+                            unit={singleUnit(standard.moreSingles[2].title)}
+                            panelHeight={vizHeight}
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Severity">
+                    <EmbeddedViz title={standard.severity.title} tools={standard.severity.tools}>
+                        <StandardPieChart slices={standard.severity.slices} panelHeight={vizHeight} fitWidth />
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.latency.title} tools={standard.latency.tools}>
+                        <StandardLineChart
+                            values={standard.latency.values}
+                            times={standard.latency.times}
+                            panelHeight={vizHeight}
+                            xAxisTitle="Time"
+                            yAxisTitle="ms"
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Changes">
+                    <EmbeddedViz title={standard.changes.title} tools={standard.changes.tools}>
+                        <StandardColumnChart
+                            values={standard.changes.values}
+                            times={standard.changes.times}
+                            panelHeight={vizHeight}
+                            xAxisTitle="Time"
+                            yAxisTitle="Count"
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+            </div>
         </TabPanel>
     );
 }

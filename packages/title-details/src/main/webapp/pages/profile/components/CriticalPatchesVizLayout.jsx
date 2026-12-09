@@ -2,7 +2,7 @@ import React from 'react';
 
 import LineChart from '../../../components/visualizations/LineChart';
 import { useContainerSize } from '../../../hooks/useContainerSize';
-import { PROFILE_DRILLDOWNS, PROFILE_EXTRA_KPIS } from '../data/cybersecurityDemoFeeds';
+import { PROFILE_DRILLDOWNS, PROFILE_EXTRA_KPIS, feedForSelection } from '../data/cybersecurityDemoFeeds';
 import { MUTED } from '../ProfileStyles';
 import StudioVizShell from './StudioVizShell';
 
@@ -68,11 +68,16 @@ function VizKpiCard({ feed, zeroed = false }) {
 }
 
 /** Chart layout on the Critical Patches page. Works with VizKpiCard, StudioVizShell, and LineChart. */
-export default function CriticalPatchesVizLayout({ zeroed = false }) {
-    const feeds = [
-        ...PROFILE_DRILLDOWNS.map((d) => d.feed),
-        ...PROFILE_EXTRA_KPIS,
-    ].slice(0, 6);
+export default function CriticalPatchesVizLayout({
+    zeroed = false,
+    entity = '',
+    mode = 'assets',
+    filters = {},
+}) {
+    const feeds = [...PROFILE_DRILLDOWNS.map((d) => d.feed), ...PROFILE_EXTRA_KPIS]
+        .slice(0, 6)
+        .map((feed) => feedForSelection(feed, zeroed ? '' : entity, mode, filters));
+    const stamp = `${entity}-${mode}-${filters.facing}-${filters.category}-${filters.hosts}-${filters.devices}-${filters.search}`;
 
     return (
         <div
@@ -85,7 +90,7 @@ export default function CriticalPatchesVizLayout({ zeroed = false }) {
             }}
         >
             {feeds.map((feed, index) => (
-                <VizKpiCard key={`${feed.title}-${index}`} feed={feed} zeroed={zeroed} />
+                <VizKpiCard key={`${feed.title}-${index}-${stamp}`} feed={feed} zeroed={zeroed} />
             ))}
             <style>{`
               @media (max-width: 1100px) {

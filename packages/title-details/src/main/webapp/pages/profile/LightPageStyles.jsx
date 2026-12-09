@@ -46,6 +46,17 @@ const LIGHT_CSS = `
   background: transparent;
   border: 0;
   border-radius: 0;
+  overflow: visible;
+}
+.ss-profile-light-filter > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.ss-profile-light-filter [role="combobox"],
+.ss-profile-light-filter input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .ss-profile-light-filter label {
   display: block;

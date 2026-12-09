@@ -2,7 +2,7 @@ import React from 'react';
 
 import LineChart from '../../../components/visualizations/LineChart';
 import { useContainerSize } from '../../../hooks/useContainerSize';
-import { PROFILE_DRILLDOWNS } from '../data/cybersecurityDemoFeeds';
+import { PROFILE_DRILLDOWNS, feedForSelection } from '../data/cybersecurityDemoFeeds';
 import { MUTED } from '../ProfileStyles';
 import StudioVizShell from './StudioVizShell';
 
@@ -72,25 +72,32 @@ function LeftKpi({ feed, showSpark = false, zeroed = false }) {
 }
 
 /** Chart layout on the High Patches page. Works with LeftKpi, StudioVizShell, and LineChart. */
-export default function HighPatchesVizLayout({ zeroed = false }) {
-    const assets = PROFILE_DRILLDOWNS.find((d) => d.id === 'assets')?.feed;
-    const high = PROFILE_DRILLDOWNS.find((d) => d.id === 'high_patches')?.feed;
-    const critical = PROFILE_DRILLDOWNS.find((d) => d.id === 'critical_patches')?.feed;
+export default function HighPatchesVizLayout({
+    zeroed = false,
+    entity = '',
+    mode = 'assets',
+    filters = {},
+}) {
+    const shape = (feed) => feedForSelection(feed, zeroed ? '' : entity, mode, filters);
+    const assets = shape(PROFILE_DRILLDOWNS.find((d) => d.id === 'assets')?.feed);
+    const high = shape(PROFILE_DRILLDOWNS.find((d) => d.id === 'high_patches')?.feed);
+    const critical = shape(PROFILE_DRILLDOWNS.find((d) => d.id === 'critical_patches')?.feed);
+    const stamp = `${entity}-${mode}-${filters.facing}-${filters.category}-${filters.hosts}-${filters.search}`;
 
     return (
         <div
             style={{
                 display: 'grid',
-                gridTemplateColumns: 'minmax(280px, 1.15fr) minmax(240px, 1fr)',
+                gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
                 gap: 12,
                 marginBottom: 16,
                 alignItems: 'stretch',
             }}
         >
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {assets ? <LeftKpi feed={assets} showSpark zeroed={zeroed} /> : null}
-                {high ? <LeftKpi feed={high} zeroed={zeroed} /> : null}
-                {critical ? <LeftKpi feed={critical} zeroed={zeroed} /> : null}
+                {assets ? <LeftKpi key={`assets-${stamp}`} feed={assets} showSpark zeroed={zeroed} /> : null}
+                {high ? <LeftKpi key={`high-${stamp}`} feed={high} zeroed={zeroed} /> : null}
+                {critical ? <LeftKpi key={`critical-${stamp}`} feed={critical} zeroed={zeroed} /> : null}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <StudioVizShell height={200} empty emptyAlign="end" />

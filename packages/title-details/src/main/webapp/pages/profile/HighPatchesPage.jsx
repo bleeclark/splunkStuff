@@ -8,7 +8,6 @@ import Paragraph from '@splunk/react-ui/Paragraph';
 import Select from '@splunk/react-ui/Select';
 
 import {
-    assetFiltersActive,
     filterDemoAssets,
     ENTITY_OPTIONS,
 } from './data/cybersecurityDemoFeeds';
@@ -52,7 +51,7 @@ function HighPatchesApp() {
         [filters, entity, mode]
     );
 
-    const tableActive = Boolean(entity) && assetFiltersActive(filters);
+    const tableActive = Boolean(entity);
     const rows = useMemo(
         () => (tableActive ? filterDemoAssets(filterState) : []),
         [tableActive, filterState]
@@ -67,13 +66,13 @@ function HighPatchesApp() {
             <PageHeader title="Title Details" />
 
             <div className="ss-profile-entity-bar">
-                <div style={{ minWidth: 200, flex: '1 1 240px', maxWidth: 340 }}>
+                <div style={{ minWidth: 0, flex: '1 1 240px', maxWidth: 'min(340px, 100%)' }}>
                     <FilterLabel>Select an Entity</FilterLabel>
                     <div style={{ marginTop: 6 }}>
                         <Select
                             value={entity}
                             onChange={(e, { value }) => setEntity(value)}
-                            style={{ minWidth: 200, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             {ENTITY_OPTIONS.map((opt) => (
                                 <Select.Option
@@ -111,7 +110,7 @@ function HighPatchesApp() {
                 />
             </div>
 
-            <HighPatchesVizLayout zeroed={!entity} />
+            <HighPatchesVizLayout zeroed={!entity} entity={entity} mode={mode} filters={filters} />
 
             <AssetDetailsFilters
                 filters={filters}

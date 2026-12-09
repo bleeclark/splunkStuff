@@ -52,14 +52,90 @@ ChartHost.defaultProps = {
     defaultHeight: 200,
 };
 
+const PIE_LEGEND_COLORS = ['#7B56DB', '#009CEB', '#00CDAF', '#DD9900', '#FF677B', '#CB2196', '#813193', '#0051B5'];
+
+/** Full slice names under a pie, wrapping instead of truncating. Works with fitWidth pies in a narrow column. */
+function PieLegend({ slices }) {
+    const items = (Array.isArray(slices) ? slices : []).filter((slice) => {
+        const label = String(slice?.label ?? '');
+        const value = Number(slice?.value);
+        return label && Number.isFinite(value) && value > 0;
+    });
+    return (
+        <div
+            style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '4px 12px',
+                padding: '0 8px 2px',
+                boxSizing: 'border-box',
+            }}
+        >
+            {items.map((slice, index) => (
+                <span
+                    key={slice.label}
+                    style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        color: '#FFFFFF',
+                        fontSize: 12,
+                        lineHeight: 1.2,
+                        whiteSpace: 'nowrap',
+                    }}
+                >
+                    <span
+                        style={{
+                            width: 10,
+                            height: 10,
+                            borderRadius: 2,
+                            background: PIE_LEGEND_COLORS[index % PIE_LEGEND_COLORS.length],
+                            flex: '0 0 auto',
+                        }}
+                    />
+                    {slice.label}
+                </span>
+            ))}
+        </div>
+    );
+}
+
 /** Renders a Splunk Pie chart that fills its panel. Works with VizCard, profile pie data, and PIE_CHART_OPTIONS. */
-export function StandardPieChart({ slices, panelHeight = 200 }) {
+export function StandardPieChart({ slices, panelHeight = 200, fitWidth = false }) {
     const dataSources = useMemo(() => toCategoryDataSource(slices), [slices]);
+    const options = useMemo(
+        () =>
+            fitWidth
+                ? { ...PIE_CHART_OPTIONS, labelDisplay: 'off', legendDisplay: 'off' }
+                : PIE_CHART_OPTIONS,
+        [fitWidth]
+    );
     return (
         <ChartHost defaultHeight={panelHeight}>
-            {(width, height) => (
-                <Pie width={width} height={height} dataSources={dataSources} options={PIE_CHART_OPTIONS} />
-            )}
+            {(width, height) =>
+                fitWidth ? (
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            width,
+                            height,
+                            justifyContent: 'space-between',
+                        }}
+                    >
+                        <Pie
+                            width={width}
+                            height={Math.max(140, height - 48)}
+                            dataSources={dataSources}
+                            options={options}
+                        />
+                        <PieLegend slices={slices} />
+                    </div>
+                ) : (
+                    <Pie width={width} height={height} dataSources={dataSources} options={options} />
+                )
+            }
         </ChartHost>
     );
 }
@@ -72,11 +148,13 @@ StandardPieChart.propTypes = {
         })
     ),
     panelHeight: PropTypes.number,
+    fitWidth: PropTypes.bool,
 };
 
 StandardPieChart.defaultProps = {
     slices: [],
     panelHeight: 200,
+    fitWidth: false,
 };
 
 /** Renders a Splunk Area chart with time and value axes. Works with profile, metric, and drilldown series. */
@@ -86,6 +164,7 @@ export function StandardLineChart({
     panelHeight = 200,
     xAxisTitle = 'Time',
     yAxisTitle = 'Value',
+    fitWidth = false,
 }) {
     const dataSources = useMemo(
         () => toTimeSeriesDataSource(values, times),
@@ -94,10 +173,17 @@ export function StandardLineChart({
     const options = useMemo(
         () => ({
             ...AXIS_CHART_OPTIONS,
+            ...(fitWidth
+                ? {
+                      xAxisLabelRotation: 0,
+                      xAxisLabelVisibility: 'auto',
+                      yAxisTitleVisibility: 'hide',
+                  }
+                : {}),
             xAxisTitleText: xAxisTitle,
             yAxisTitleText: yAxisTitle,
         }),
-        [xAxisTitle, yAxisTitle]
+        [fitWidth, xAxisTitle, yAxisTitle]
     );
     return (
         <ChartHost defaultHeight={panelHeight}>
@@ -119,6 +205,7 @@ StandardLineChart.propTypes = {
     panelHeight: PropTypes.number,
     xAxisTitle: PropTypes.string,
     yAxisTitle: PropTypes.string,
+    fitWidth: PropTypes.bool,
 };
 
 StandardLineChart.defaultProps = {
@@ -127,6 +214,7 @@ StandardLineChart.defaultProps = {
     panelHeight: 200,
     xAxisTitle: 'Time',
     yAxisTitle: 'Value',
+    fitWidth: false,
 };
 
 /** Renders a Splunk Column chart with time and value axes. Works with the Tickets panel and column demo series. */
@@ -136,6 +224,7 @@ export function StandardColumnChart({
     panelHeight = 200,
     xAxisTitle = 'Time',
     yAxisTitle = 'Value',
+    fitWidth = false,
 }) {
     const dataSources = useMemo(
         () => toTimeSeriesDataSource(values, times, 'tickets'),
@@ -144,10 +233,17 @@ export function StandardColumnChart({
     const options = useMemo(
         () => ({
             ...AXIS_CHART_OPTIONS,
+            ...(fitWidth
+                ? {
+                      xAxisLabelRotation: 0,
+                      xAxisLabelVisibility: 'auto',
+                      yAxisTitleVisibility: 'hide',
+                  }
+                : {}),
             xAxisTitleText: xAxisTitle,
             yAxisTitleText: yAxisTitle,
         }),
-        [xAxisTitle, yAxisTitle]
+        [fitWidth, xAxisTitle, yAxisTitle]
     );
     return (
         <ChartHost defaultHeight={panelHeight}>
@@ -169,6 +265,7 @@ StandardColumnChart.propTypes = {
     panelHeight: PropTypes.number,
     xAxisTitle: PropTypes.string,
     yAxisTitle: PropTypes.string,
+    fitWidth: PropTypes.bool,
 };
 
 StandardColumnChart.defaultProps = {
@@ -177,6 +274,7 @@ StandardColumnChart.defaultProps = {
     panelHeight: 200,
     xAxisTitle: 'Time',
     yAxisTitle: 'Value',
+    fitWidth: false,
 };
 
 /** Renders a Splunk SingleValue with a sparkline under the number. Works with Critical Patches and the single-value row. */
@@ -193,6 +291,7 @@ export function StandardSingleValueChart({
     sparklineHighlightDots = 1,
     sparklineHighlightSegments = 0,
     sparklineNullValueDisplay = 'connect',
+    fitWidth = false,
 }) {
     const dataSources = useMemo(() => toSingleValueDataSource(values, times), [values, times]);
     const options = useMemo(
@@ -207,6 +306,7 @@ export function StandardSingleValueChart({
             sparklineHighlightDots,
             sparklineHighlightSegments,
             sparklineNullValueDisplay,
+            ...(fitWidth ? { majorFontSize: 28, trendFontSize: 14, align: 'center' } : {}),
         }),
         [
             unit,
@@ -218,6 +318,7 @@ export function StandardSingleValueChart({
             sparklineHighlightDots,
             sparklineHighlightSegments,
             sparklineNullValueDisplay,
+            fitWidth,
         ]
     );
     return (
@@ -247,6 +348,7 @@ StandardSingleValueChart.propTypes = {
     sparklineHighlightDots: PropTypes.number,
     sparklineHighlightSegments: PropTypes.number,
     sparklineNullValueDisplay: PropTypes.oneOf(['gaps', 'zero', 'connect']),
+    fitWidth: PropTypes.bool,
 };
 
 StandardSingleValueChart.defaultProps = {
@@ -262,4 +364,5 @@ StandardSingleValueChart.defaultProps = {
     sparklineHighlightDots: 1,
     sparklineHighlightSegments: 0,
     sparklineNullValueDisplay: 'connect',
+    fitWidth: false,
 };

@@ -7,7 +7,7 @@ import { MUTED } from '../ProfileStyles';
 /** Radio group used by the asset filters. Works with AssetDetailsFilters. */
 function RadioGroup({ label, name, value, options, onChange }) {
     return (
-        <div style={{ minWidth: 130 }}>
+        <div style={{ minWidth: 0, flex: '1 1 150px', maxWidth: '100%' }}>
             {label ? (
                 <div
                     style={{
@@ -88,14 +88,14 @@ export default function AssetDetailsFilters({
                         ]}
                     />
                 ) : null}
-                <div style={{ minWidth: 160, flex: '0 1 180px' }}>
+                <div style={{ minWidth: 0, flex: '1 1 160px', maxWidth: '100%' }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: MUTED, marginBottom: 10 }}>
                         Category
                     </div>
                     <Select
                         value={filters.category}
                         onChange={(e, { value }) => set('category', value)}
-                        style={{ minWidth: 160, maxWidth: '100%' }}
+                        style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                     >
                         <Select.Option label="All" value="all" />
                         <Select.Option label="Server" value="Server" />
@@ -104,7 +104,7 @@ export default function AssetDetailsFilters({
                         <Select.Option label="Network" value="Network" />
                     </Select>
                 </div>
-                <div style={{ minWidth: 180, flex: '1 1 220px' }}>
+                <div style={{ minWidth: 0, flex: '1 1 200px', maxWidth: '100%' }}>
                     <div style={{ fontSize: 12, fontWeight: 600, color: MUTED, marginBottom: 10 }}>
                         Search
                     </div>

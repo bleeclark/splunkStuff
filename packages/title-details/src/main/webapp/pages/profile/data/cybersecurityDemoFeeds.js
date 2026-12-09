@@ -159,8 +159,8 @@ export function filterDemoAssets(filters = {}) {
         if (mode === 'endpoints' && row.mode !== 'endpoints' && row.category !== 'Endpoint') {
             return false;
         }
-        if (mode === 'assets' && row.category === 'Endpoint' && row.mode === 'endpoints') {
-            // still allow mixed; prefer assets mode shows servers/network too
+        if (mode === 'assets' && (row.mode === 'endpoints' || row.category === 'Endpoint')) {
+            return false;
         }
         if (entity && row.entity !== entity) return false;
         if (facing === 'public' && row.facing !== 'public') return false;
@@ -192,8 +192,53 @@ export function assetFiltersActive(filters = {}) {
     return false;
 }
 
+const ENTITY_SCALE = {
+    finance: 0.72,
+    retail: 1.38,
+    corp: 0.9,
+};
+
+/** Scales a demo sparkline for the selected entity, mode, and asset filters. */
+export function feedForSelection(feed, entity = '', mode = 'assets', filters = {}) {
+    if (!feed || !entity) return feed;
+    let scale = ENTITY_SCALE[entity] || 1;
+    if (mode === 'endpoints') scale *= 0.55;
+    if (filters.facing === 'public') scale *= 0.8;
+    if (filters.hosts === 'recent') scale *= 0.68;
+    if (filters.devices === 'exclude_stale') scale *= 0.86;
+    if (filters.devices === 'only_stale') scale *= 0.42;
+    if (filters.category === 'Server') scale *= 1.12;
+    if (filters.category === 'Database') scale *= 0.64;
+    if (filters.category === 'Endpoint') scale *= 0.5;
+    if (filters.category === 'Network') scale *= 0.74;
+    if (String(filters.search || '').trim()) scale *= 0.36;
+    const values = (feed.values || []).map((value) => Math.max(0, Math.round(value * scale * 10) / 10));
+    const last = values[values.length - 1];
+    const prev = values[values.length - 2] ?? last;
+    return {
+        ...feed,
+        values,
+        last,
+        delta: Math.round((last - prev) * 10) / 10,
+    };
+}
+
+function drilldownFactor(applied = {}) {
+    let factor = 1;
+    if (applied.label1 === 'region_a') factor *= 0.68;
+    if (applied.label1 === 'region_b') factor *= 1.28;
+    if (applied.label2 === 'tier1') factor *= 1.16;
+    if (applied.label2 === 'tier2') factor *= 0.78;
+    if (applied.label3 === 'prod') factor *= 1.22;
+    if (applied.label3 === 'nonprod') factor *= 0.58;
+    const host = String(applied.host || '').trim();
+    if (host && host !== '*') factor *= 0.46;
+    return factor;
+}
+
 /** Demo metric cards for a drilldown page. Works with DrilldownApp and MetricCard. */
-export function getDrilldownMetrics(pageId) {
+export function getDrilldownMetrics(pageId, applied = {}) {
+    const factor = drilldownFactor(applied);
     const map = {
         assets: [
             vizFeed('Asset coverage', 78, 'up', '%'),
@@ -221,7 +266,19 @@ export function getDrilldownMetrics(pageId) {
             vizFeed('Coverage', 88, 'up', '%'),
         ],
     };
-    return map[pageId] || map.assets;
+    const feeds = map[pageId] || map.assets;
+    if (factor === 1) return feeds;
+    return feeds.map((feed) => {
+        const values = feed.values.map((value) => Math.max(0, Math.round(value * factor * 10) / 10));
+        const last = values[values.length - 1];
+        const prev = values[values.length - 2] ?? last;
+        return {
+            ...feed,
+            values,
+            last,
+            delta: Math.round((last - prev) * 10) / 10,
+        };
+    });
 }
 
 export const DRILLDOWN_PAGE_META = {

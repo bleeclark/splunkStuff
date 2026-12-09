@@ -8,7 +8,6 @@ import Paragraph from '@splunk/react-ui/Paragraph';
 import Select from '@splunk/react-ui/Select';
 
 import {
-    assetFiltersActive,
     filterDemoAssets,
     ENTITY_OPTIONS,
 } from './data/cybersecurityDemoFeeds';
@@ -55,7 +54,7 @@ export function BlueAssetApp({ title }) {
         [filters, entity, mode]
     );
 
-    const tableActive = entitySelected && assetFiltersActive(filters);
+    const tableActive = entitySelected;
     const rows = useMemo(
         () => (tableActive ? filterDemoAssets(filterState) : []),
         [tableActive, filterState]
@@ -78,13 +77,13 @@ export function BlueAssetApp({ title }) {
             <PageHeader title={title || 'Asset Details Clone'} />
 
             <div className="ss-profile-entity-bar">
-                <div style={{ minWidth: 200, flex: '1 1 220px', maxWidth: 320 }}>
+                <div style={{ minWidth: 0, flex: '1 1 220px', maxWidth: 'min(320px, 100%)' }}>
                     <FilterLabel>Select an Entity</FilterLabel>
                     <div style={{ marginTop: 6 }}>
                         <Select
                             value={entity}
                             onChange={(e, { value }) => setEntity(value)}
-                            style={{ minWidth: 200, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
                             {ENTITY_OPTIONS.filter((o) => o.value).map((opt) => (
@@ -120,7 +119,12 @@ export function BlueAssetApp({ title }) {
                 />
             </div>
 
-            <AssetCloneVizLayout waiting={!entitySelected} />
+            <AssetCloneVizLayout
+                waiting={!entitySelected}
+                entity={entity}
+                mode={mode}
+                filters={filters}
+            />
 
             <AssetDetailsFilters filters={filters} onChange={setFilters} />
 

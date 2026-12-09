@@ -84,7 +84,7 @@ export function DrilldownApp({ pageId, title }) {
         label3: 'any',
     });
 
-    const metrics = getDrilldownMetrics(pageId);
+    const metrics = getDrilldownMetrics(pageId, applied);
 
     const onSubmit = () => {
         setApplied({ host, label1, label2, label3 });
@@ -114,7 +114,7 @@ export function DrilldownApp({ pageId, title }) {
                         />
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label1-${pageId}`}>Label</label>
+                        <label htmlFor={`label1-${pageId}`}>Region</label>
                         <Select
                             id={`label1-${pageId}`}
                             value={label1}
@@ -122,7 +122,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel1(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
                             <Select.Option label="Region A" value="region_a" />
@@ -130,7 +130,7 @@ export function DrilldownApp({ pageId, title }) {
                         </Select>
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label2-${pageId}`}>Label</label>
+                        <label htmlFor={`label2-${pageId}`}>Tier</label>
                         <Select
                             id={`label2-${pageId}`}
                             value={label2}
@@ -138,7 +138,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel2(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
                             <Select.Option label="Tier 1" value="tier1" />
@@ -146,7 +146,7 @@ export function DrilldownApp({ pageId, title }) {
                         </Select>
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label3-${pageId}`}>Label</label>
+                        <label htmlFor={`label3-${pageId}`}>Environment</label>
                         <Select
                             id={`label3-${pageId}`}
                             value={label3}
@@ -154,7 +154,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel3(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Any" value="any" />
                             <Select.Option label="Prod" value="prod" />
@@ -209,10 +209,22 @@ export function DrilldownApp({ pageId, title }) {
                                 · host <code>{applied.host}</code>
                             </>
                         ) : null}
+                        {applied.label1 ? (
+                            <>
+                                {' '}
+                                · region <code>{applied.label1 === 'region_a' ? 'Region A' : 'Region B'}</code>
+                            </>
+                        ) : null}
+                        {applied.label2 ? (
+                            <>
+                                {' '}
+                                · tier <code>{applied.label2 === 'tier1' ? 'Tier 1' : 'Tier 2'}</code>
+                            </>
+                        ) : null}
                         {applied.label3 !== 'any' ? (
                             <>
                                 {' '}
-                                · label <code>{applied.label3}</code>
+                                · environment <code>{applied.label3 === 'prod' ? 'Prod' : 'Non-prod'}</code>
                             </>
                         ) : null}
                     </p>
@@ -224,7 +236,10 @@ export function DrilldownApp({ pageId, title }) {
                         }}
                     >
                         {metrics.map((feed) => (
-                            <MetricCard key={feed.title} feed={feed} />
+                            <MetricCard
+                                key={`${feed.title}-${feed.last}-${applied.host}-${applied.label1}-${applied.label2}-${applied.label3}`}
+                                feed={feed}
+                            />
                         ))}
                     </div>
                 </>
