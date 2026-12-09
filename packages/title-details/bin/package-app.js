@@ -21,6 +21,21 @@ shell.rm('-rf', distDir);
 shell.mkdir('-p', packageRoot);
 shell.cp('-R', path.join(stageDir, '*'), packageRoot);
 
+// Splunk runs the webpack bundles under appserver/static/pages.
+// The archive also carries the JSX those bundles were built from, so the
+// unpacked app shows the React source instead of only the generated bundle.
+const reactSource = path.join(pkgRoot, 'src/main/webapp');
+const packedSource = path.join(packageRoot, 'src/main/webapp');
+shell.mkdir('-p', path.dirname(packedSource));
+const copySource = shell.exec(`cp -R "${reactSource}" "${packedSource}"`, {
+    silent: true,
+    env: Object.assign({}, process.env, { COPYFILE_DISABLE: '1' }),
+});
+if (copySource.code !== 0) {
+    shell.echo(copySource.stderr || copySource.stdout || 'Failed to copy React source.');
+    shell.exit(copySource.code);
+}
+
 // macOS AppleDouble (._*) sidecars break Splunk Manage Apps:
 // "archive contains more than one immediate subdirectory".
 const result = shell.exec(`tar -czf "${archivePath}" -C "${distDir}" "${appId}"`, {
