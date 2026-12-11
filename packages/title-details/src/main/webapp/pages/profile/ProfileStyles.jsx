@@ -60,8 +60,12 @@ const RESPONSIVE_CSS = `
   gap: 16px;
   align-items: stretch;
 }
+.ss-profile-columns--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 @media (max-width: 720px) {
-  .ss-profile-columns {
+  .ss-profile-columns,
+  .ss-profile-columns--four {
     grid-template-columns: 1fr;
   }
 }
@@ -527,11 +531,11 @@ export function SummaryCard({ title, children, ...rest }) {
 }
 
 /** Column title plus one #01417F panel that holds every visualization under that title. Works with the profile tab. */
-export function ColumnPanel({ title, href, children }) {
+export function ColumnPanel({ title, href, plain = false, children }) {
     const titleStyle = {
         display: 'block',
-        background: VIZ_HEADER,
-        padding: '10px 14px',
+        background: plain ? 'transparent' : VIZ_HEADER,
+        padding: plain ? '12px 14px 2px' : '10px 14px',
         fontSize: 14,
         fontWeight: 600,
         color: '#FFFFFF',
@@ -548,6 +552,7 @@ export function ColumnPanel({ title, href, children }) {
                 height: '100%',
                 borderRadius: 14,
                 overflow: 'hidden',
+                background: plain ? VIZ_CARD_BG : undefined,
             }}
         >
             {href ? (
@@ -567,7 +572,7 @@ export function ColumnPanel({ title, href, children }) {
                     flexDirection: 'column',
                     flex: '1 1 auto',
                     gap: 0,
-                    padding: '8px 10px 14px',
+                    padding: plain ? '4px 10px 14px' : '8px 10px 14px',
                     boxSizing: 'border-box',
                 }}
             >

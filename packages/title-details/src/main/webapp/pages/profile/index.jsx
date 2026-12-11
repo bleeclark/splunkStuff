@@ -127,6 +127,11 @@ function ProfileChrome({ entity, onEntityChange }) {
                             onClick={() => setReleaseNotesOpen(true)}
                         />
                     </span>
+                    <Button
+                        label="NT Dashboard"
+                        appearance="secondary"
+                        to="/app/so_title_details/nt_dashboard"
+                    />
                 </div>
             </div>
 

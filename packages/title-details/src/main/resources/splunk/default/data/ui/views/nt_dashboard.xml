@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<view template="so_title_details:/templates/nt_dashboard.html" type="html">
+    <label>NT Dashboard</label>
+</view>
