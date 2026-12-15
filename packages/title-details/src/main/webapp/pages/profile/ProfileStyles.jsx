@@ -534,14 +534,21 @@ export function SummaryCard({ title, children, ...rest }) {
 export function ColumnPanel({ title, href, plain = false, children }) {
     const titleStyle = {
         display: 'block',
+        boxSizing: 'border-box',
+        height: 40,
+        minHeight: 40,
+        maxHeight: 40,
         background: plain ? 'transparent' : VIZ_HEADER,
-        padding: plain ? '12px 14px 2px' : '10px 14px',
+        padding: '0 14px',
         fontSize: 14,
         fontWeight: 600,
         color: '#FFFFFF',
         fontFamily: SPLUNK_SANS,
         textDecoration: 'none',
-        lineHeight: 1.3,
+        lineHeight: '40px',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
     };
     return (
         <div

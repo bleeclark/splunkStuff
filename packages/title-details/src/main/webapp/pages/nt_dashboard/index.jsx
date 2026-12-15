@@ -16,7 +16,8 @@ import {
 import { VIZ_PANEL_HEIGHT } from '../../components/visualizations/chartModel';
 import { useProfileData } from '../profile/hooks/useProfileData';
 import { getProfileStandardCharts, isProfileDemoMode } from '../profile/data/profileDemoFeeds';
-import { ENTITY_OPTIONS, PROFILE_DRILLDOWNS } from '../profile/data/cybersecurityDemoFeeds';
+import { PROFILE_DRILLDOWNS } from '../profile/data/cybersecurityDemoFeeds';
+import { useEntityOptions } from '../profile/hooks/useEntityOptions';
 import {
     Page,
     PageHeader,
@@ -78,7 +79,8 @@ function NtColumns({ entity }) {
     const vizHeight = VIZ_HEIGHT;
     const { data, loading, error, status } = useProfileData('profile', entity || 'all');
     const viz = Array.isArray(data?.viz) ? data.viz : [];
-    const standard = getProfileStandardCharts(entity || 'all');
+    const standard =
+        (status === 'ok' && data?.standard) || getProfileStandardCharts(entity || 'all');
     const demoMode = isProfileDemoMode();
     const singleUnit = (title) =>
         title === 'SLA' || title === 'Errors' || title === 'Uptime' ? '%' : '';
@@ -92,7 +94,7 @@ function NtColumns({ entity }) {
             ) : null}
             {status === 'demo-fallback' ? (
                 <Message type="warning" appearance="fill" style={{ marginBottom: 16 }}>
-                    Live Splunk search unavailable — showing demo chart data.
+                    Live loadjob unavailable — showing demo charts. Schedule td_profile_cards and td_profile_charts in so_title_details.
                 </Message>
             ) : null}
             <PanelStatus
@@ -207,6 +209,7 @@ function NtColumns({ entity }) {
 /** Four-column profile without the light-blue column bars. Works with the NT Dashboard view. */
 function NtDashboardPage() {
     const [entity, setEntity] = useState('');
+    const entityOptions = useEntityOptions();
 
     useEffect(() => {
         const style = document.createElement('style');
@@ -238,7 +241,7 @@ function NtDashboardPage() {
                             onChange={(e, { value }) => setEntity(value)}
                             style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
-                            {ENTITY_OPTIONS.map((opt) => (
+                            {entityOptions.map((opt) => (
                                 <Select.Option
                                     key={opt.value || 'empty'}
                                     label={opt.label}

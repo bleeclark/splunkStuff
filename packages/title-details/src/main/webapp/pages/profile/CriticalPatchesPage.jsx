@@ -7,10 +7,8 @@ import Modal from '@splunk/react-ui/Modal';
 import Paragraph from '@splunk/react-ui/Paragraph';
 import Select from '@splunk/react-ui/Select';
 
-import {
-    filterDemoAssets,
-    ENTITY_OPTIONS,
-} from './data/cybersecurityDemoFeeds';
+import { filterDemoAssets } from './data/cybersecurityDemoFeeds';
+import { useEntityOptions } from './hooks/useEntityOptions';
 import CriticalPatchesVizLayout from './components/CriticalPatchesVizLayout';
 import AssetDetailsFilters from './components/AssetDetailsFilters';
 import AssetResultsTable from './components/AssetResultsTable';
@@ -41,6 +39,7 @@ function CriticalPatchesApp() {
     const [selectedIds, setSelectedIds] = useState([]);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
     const instructionsRef = useRef(null);
+    const entityOptions = useEntityOptions();
 
     const filterState = useMemo(
         () => ({
@@ -74,7 +73,7 @@ function CriticalPatchesApp() {
                             onChange={(e, { value }) => setEntity(value)}
                             style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
-                            {ENTITY_OPTIONS.map((opt) => (
+                            {entityOptions.map((opt) => (
                                 <Select.Option
                                     key={opt.value || 'empty'}
                                     label={opt.label}

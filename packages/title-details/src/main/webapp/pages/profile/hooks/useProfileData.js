@@ -5,6 +5,7 @@ import {
     getDemoProfileFeed,
     isProfileDemoMode,
 } from '../data/profileDemoFeeds.js';
+import { applyLiveChartRows } from '../data/applyLiveChartRows.js';
 import {
     emptyProfileFeed,
     mapRowsToMetricFeeds,
@@ -72,7 +73,10 @@ export function useProfileData(panel, filterKey = 'all') {
                     onProgress,
                 }),
             ]);
-            return mapRowsToProfileFeed(cardRows, vizRows);
+            return {
+                ...mapRowsToProfileFeed(cardRows, vizRows),
+                standard: applyLiveChartRows(filterKey, vizRows),
+            };
         };
 
         run()

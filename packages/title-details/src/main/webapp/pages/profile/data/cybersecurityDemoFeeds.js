@@ -40,9 +40,9 @@ export const PROFILE_DRILLDOWNS = [
     },
     {
         id: 'high_patches',
-        title: 'High Patches',
-        href: '/app/so_title_details/profile_high_patches',
-        feed: vizFeed('High Patches', 18, 'wave'),
+        title: 'Higher Patches',
+        href: '/app/so_title_details/profile_higher_patches',
+        feed: vizFeed('Higher Patches', 18, 'wave'),
     },
     {
         id: 'critical_patches',
@@ -286,7 +286,7 @@ export function getDrilldownMetrics(pageId, applied = {}) {
 
 export const DRILLDOWN_PAGE_META = {
     assets: { title: 'Assets', pageId: 'assets' },
-    high_patches: { title: 'High Patches', pageId: 'high_patches' },
+    high_patches: { title: 'Higher Patches', pageId: 'high_patches' },
     critical_patches: { title: 'Critical Patches', pageId: 'critical_patches' },
     endpoints: { title: 'Endpoints', pageId: 'endpoints' },
 };

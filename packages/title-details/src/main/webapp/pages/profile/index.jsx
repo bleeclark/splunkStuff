@@ -18,7 +18,8 @@ import {
 } from '../../components/visualizations/StandardSplunkViz';
 import { useProfileData } from './hooks/useProfileData';
 import { getProfileStandardCharts, isProfileDemoMode } from './data/profileDemoFeeds';
-import { ENTITY_OPTIONS, PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
+import { PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
+import { useEntityOptions } from './hooks/useEntityOptions';
 import {
     Page,
     PageHeader,
@@ -78,6 +79,7 @@ function ProfileChrome({ entity, onEntityChange }) {
     const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
     const instructionsRef = useRef(null);
     const releaseRef = useRef(null);
+    const entityOptions = useEntityOptions();
 
     return (
         <>
@@ -91,7 +93,7 @@ function ProfileChrome({ entity, onEntityChange }) {
                             onChange={(e, { value }) => onEntityChange(value)}
                             style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
-                            {ENTITY_OPTIONS.map((opt) => (
+                            {entityOptions.map((opt) => (
                                 <Select.Option
                                     key={opt.value || 'empty'}
                                     label={opt.label}
@@ -199,7 +201,8 @@ function ProfileTabContent({ entity }) {
     const vizHeight = VIZ_HEIGHT;
     const { data, loading, error, status } = useProfileData('profile', entity || 'all');
     const viz = Array.isArray(data?.viz) ? data.viz : [];
-    const standard = getProfileStandardCharts(entity || 'all');
+    const standard =
+        (status === 'ok' && data?.standard) || getProfileStandardCharts(entity || 'all');
     const demoMode = isProfileDemoMode();
 
     const singleUnit = (title) =>
@@ -214,7 +217,7 @@ function ProfileTabContent({ entity }) {
             ) : null}
             {status === 'demo-fallback' ? (
                 <Message type="warning" appearance="fill" style={{ marginBottom: 16 }}>
-                    Live Splunk search unavailable — showing demo chart data.
+                    Live loadjob unavailable — showing demo charts. Schedule td_profile_cards and td_profile_charts in so_title_details.
                 </Message>
             ) : null}
 
@@ -248,7 +251,7 @@ function ProfileTabContent({ entity }) {
                         />
                     </EmbeddedViz>
                 </ColumnPanel>
-                <ColumnPanel title="High Patches" href={TOP_LINKS.high_patches}>
+                <ColumnPanel title="Higher Patches" href={TOP_LINKS.high_patches}>
                     <EmbeddedViz title={standard.line.title} tools={standard.line.tools}>
                         <StandardLineChart
                             values={standard.line.values}

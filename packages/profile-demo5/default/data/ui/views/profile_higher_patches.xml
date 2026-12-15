@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<view template="profileDemo5:/templates/profile_higher_patches.html" type="html">
+    <label>Higher Patches</label>
+</view>

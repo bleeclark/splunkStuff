@@ -7,10 +7,8 @@ import Modal from '@splunk/react-ui/Modal';
 import Paragraph from '@splunk/react-ui/Paragraph';
 import Select from '@splunk/react-ui/Select';
 
-import {
-    filterDemoAssets,
-    ENTITY_OPTIONS,
-} from './data/cybersecurityDemoFeeds';
+import { filterDemoAssets } from './data/cybersecurityDemoFeeds';
+import { useEntityOptions } from './hooks/useEntityOptions';
 import AssetCloneVizLayout from './components/AssetCloneVizLayout';
 import AssetDetailsFilters from './components/AssetDetailsFilters';
 import AssetResultsTable from './components/AssetResultsTable';
@@ -42,6 +40,7 @@ export function BlueAssetApp({ title }) {
     const [selectedIds, setSelectedIds] = useState([]);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
     const instructionsRef = useRef(null);
+    const entityOptions = useEntityOptions();
 
     const entitySelected = Boolean(entity);
 
@@ -86,7 +85,7 @@ export function BlueAssetApp({ title }) {
                             style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
-                            {ENTITY_OPTIONS.filter((o) => o.value).map((opt) => (
+                            {entityOptions.filter((o) => o.value).map((opt) => (
                                 <Select.Option key={opt.value} label={opt.label} value={opt.value} />
                             ))}
                         </Select>
