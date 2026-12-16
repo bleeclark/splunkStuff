@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<view template="profileDemo6:/templates/profile_endpoints.html" type="html">
+    <label>Endpoints</label>
+</view>

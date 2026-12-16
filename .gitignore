@@ -3,6 +3,8 @@ node_modules/
 packages/splunk-one/stage/
 packages/profile-demo5/appserver/static/
 packages/profile-demo5/dist/
+packages/profile-demo6/appserver/static/
+packages/profile-demo6/dist/
 packages/splunk-one/dist/
 packages/splunk-one/test/playwright/public/bundle.js
 test-results/
