@@ -3,8 +3,8 @@
  * delta >= 0 → up color (blue); delta < 0 → down color (gold).
  */
 
-export const DEFAULT_UP_COLOR = '#00D4AA';
-export const DEFAULT_DOWN_COLOR = '#FFB020';
+export const DEFAULT_UP_COLOR = '#01417F';
+export const DEFAULT_DOWN_COLOR = '#DFA611';
 
 /** Last-minus-previous change for a series. Works with trend tile colors. */
 export function trendDelta(values) {

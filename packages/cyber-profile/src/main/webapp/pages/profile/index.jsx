@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import layout from '@splunk/react-page/18';
-import { getUserTheme } from '@splunk/splunk-utils/themes';
+import { mountProfileApp } from './mountProfileApp';
 
 import Paragraph from '@splunk/react-ui/Paragraph';
 import TabBar from '@splunk/react-ui/TabBar';
@@ -17,25 +16,20 @@ import {
     StandardSingleValueChart,
 } from '../../components/visualizations/StandardSplunkViz';
 import { useProfileData } from './hooks/useProfileData';
-import { getProfileStandardCharts, getTopChartTools, isProfileDemoMode } from './data/profileDemoFeeds';
-import { ENTITY_OPTIONS, PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
+import { getProfileStandardCharts, isProfileDemoMode } from './data/profileDemoFeeds';
+import { PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
+import { useEntityOptions } from './hooks/useEntityOptions';
 import {
     Page,
     PageHeader,
-    FilterRow,
     FilterLabel,
-    ButtonRow,
-    CardGrid,
+    ColumnPanel,
     VizCard,
     VizPanel,
     TabPanel,
     PAGE_BLUE,
-    PANEL_BLUE,
     profileModalStyle,
 } from './ProfileStyles';
-import { VIZ_PANEL_HEIGHT } from '../../components/visualizations/chartModel';
-
-const VIZ_HEIGHT = VIZ_PANEL_HEIGHT;
 const FEEDBACK_URL = '/app/so_cyber_profile/feedback';
 
 const TOP_LINKS = {
@@ -77,20 +71,21 @@ function ProfileChrome({ entity, onEntityChange }) {
     const [releaseNotesOpen, setReleaseNotesOpen] = useState(false);
     const instructionsRef = useRef(null);
     const releaseRef = useRef(null);
+    const entityOptions = useEntityOptions();
 
     return (
         <>
             <PageHeader title="Cyber Profile" />
             <div className="ss-profile-entity-bar">
-                <div style={{ minWidth: 200, flex: '1 1 240px', maxWidth: 320 }}>
+                <div className="ss-profile-entity-select">
                     <FilterLabel>Select an Entity</FilterLabel>
                     <div style={{ marginTop: 6 }}>
                         <Select
                             value={entity}
                             onChange={(e, { value }) => onEntityChange(value)}
-                            style={{ minWidth: 200, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
-                            {ENTITY_OPTIONS.map((opt) => (
+                            {entityOptions.map((opt) => (
                                 <Select.Option
                                     key={opt.value || 'empty'}
                                     label={opt.label}
@@ -106,7 +101,6 @@ function ProfileChrome({ entity, onEntityChange }) {
                         flexWrap: 'wrap',
                         gap: 8,
                         alignItems: 'center',
-                        marginLeft: 'auto',
                     }}
                 >
                     <span className="ss-profile-instruction-btn">
@@ -126,6 +120,11 @@ function ProfileChrome({ entity, onEntityChange }) {
                             onClick={() => setReleaseNotesOpen(true)}
                         />
                     </span>
+                    <Button
+                        label="NT Dashboard"
+                        appearance="secondary"
+                        to="/app/so_cyber_profile/nt_dashboard"
+                    />
                 </div>
             </div>
 
@@ -139,7 +138,7 @@ function ProfileChrome({ entity, onEntityChange }) {
                 <Modal.Body>
                     <Paragraph>
                         Use Profile for pie, line, and single-value charts. Click Assets, High
-                        Patches, or Critical Patches titles to open the navy Asset Details pages.
+                        Patches, or Critical Patches titles to open the Asset Details pages.
                         Provide Feedback opens the ticket form; Release Notes lists app changes.
                     </Paragraph>
                 </Modal.Body>
@@ -161,9 +160,7 @@ function ProfileChrome({ entity, onEntityChange }) {
                 <Modal.Header title="Release Notes" />
                 <Modal.Body>
                     <Paragraph>
-                        Cyber Profile app (`so_cyber_profile`): modern SOC-styled remake of Title
-                        Details — Profile KPI grid, Documentation Asset Details pages, Assets Inv,
-                        Feedback form.
+                        Cyber Profile (`so_cyber_profile`): column charts, live loadjob searches, NT Dashboard, and ServiceNow feedback.
                     </Paragraph>
                 </Modal.Body>
                 <Modal.Footer>
@@ -178,33 +175,61 @@ function ProfileChrome({ entity, onEntityChange }) {
     );
 }
 
+const SINGLE_H = 156;
+const LINE_H = 240;
+const PIE_H = 210;
+const PAIR_H = 140;
+
+/** One visualization inside a column panel. The front page passes no tools, so the info button and caption row stay off. */
+function EmbeddedViz({ title, height, children }) {
+    return (
+        <VizCard embedded title={title}>
+            <VizPanel height={height} background="transparent" overflow="hidden">
+                {children}
+            </VizPanel>
+        </VizCard>
+    );
+}
+
+function asSingle(source, title) {
+    return {
+        title,
+        values: source?.values || [],
+        times: source?.times || [],
+    };
+}
+
+function SingleViz({ chart, height = SINGLE_H, shaded = false, unit = '' }) {
+    return (
+        <EmbeddedViz title={chart.title} height={height}>
+            <StandardSingleValueChart
+                values={chart.values}
+                times={chart.times}
+                unit={unit}
+                panelHeight={height}
+                fitWidth
+                sparklineAreaColor="#FFFFFF"
+                showSparklineAreaGraph={shaded}
+                sparklineStrokeColor="#FFFFFF"
+            />
+        </EmbeddedViz>
+    );
+}
+
 /** Renders the profile chart grid: pies, area, column, and single values. Works with StandardSplunkViz, VizCard, and demo or live feeds. */
 function ProfileTabContent({ entity }) {
-    const vizHeight = VIZ_HEIGHT;
     const { data, loading, error, status } = useProfileData('profile', entity || 'all');
     const viz = Array.isArray(data?.viz) ? data.viz : [];
-    const standard = getProfileStandardCharts(entity || 'all');
-    const topTools = getTopChartTools();
+    const standard =
+        (status === 'ok' && data?.standard) || getProfileStandardCharts(entity || 'all');
     const demoMode = isProfileDemoMode();
 
-    const topPie = {
-        title: 'Assets',
-        href: TOP_LINKS.assets,
-        slices: standard.pie.slices,
-    };
-    const topLine = {
-        title: 'High Patches',
-        href: TOP_LINKS.high_patches,
-        values: standard.line.values,
-        times: standard.line.times,
-    };
-    const topSingle = {
-        title: 'Critical Patches',
-        href: TOP_LINKS.critical_patches,
-        values: (standard.singles && standard.singles[0] && standard.singles[0].values) || [],
-        times: (standard.singles && standard.singles[0] && standard.singles[0].times) || [],
-        unit: '%',
-    };
+    const nps = standard.singles[0];
+    const sla = standard.singles[1];
+    const coverage = standard.singles[2];
+    const errors = standard.moreSingles[0];
+    const uptime = standard.moreSingles[1];
+    const backlog = standard.moreSingles[2];
 
     return (
         <TabPanel>
@@ -215,7 +240,7 @@ function ProfileTabContent({ entity }) {
             ) : null}
             {status === 'demo-fallback' ? (
                 <Message type="warning" appearance="fill" style={{ marginBottom: 16 }}>
-                    Live Splunk search unavailable — showing demo chart data.
+                    Live loadjob unavailable — showing demo charts. Schedule td_profile_cards and td_profile_charts in so_cyber_profile.
                 </Message>
             ) : null}
 
@@ -225,153 +250,121 @@ function ProfileTabContent({ entity }) {
                 empty={!loading && !error && viz.length === 0 && !standard.pie}
             />
 
-            <CardGrid columns={3}>
-                <VizCard headerBlue title={topPie.title} href={topPie.href} tools={topTools.assets}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardPieChart slices={topPie.slices} panelHeight={vizHeight} />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={topLine.title} href={topLine.href} tools={topTools.high}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardLineChart
-                            values={topLine.values}
-                            times={topLine.times}
-                            panelHeight={vizHeight}
-                            xAxisTitle="Time"
-                            yAxisTitle={topLine.unit || 'Count'}
-                        />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={topSingle.title} href={topSingle.href} tools={topTools.critical}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardSingleValueChart
-                            values={topSingle.values}
-                            times={topSingle.times}
-                            unit={topSingle.unit}
-                            panelHeight={vizHeight}
-                        />
-                    </VizPanel>
-                </VizCard>
-            </CardGrid>
-
-            <CardGrid columns={3}>
-                <VizCard headerBlue title={standard.pie.title} tools={standard.pie.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardPieChart slices={standard.pie.slices} panelHeight={vizHeight} />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={standard.line.title} tools={standard.line.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
+            <div className="ss-profile-columns" key={entity || 'all'}>
+                <ColumnPanel title="Assets" href={TOP_LINKS.assets}>
+                    <SingleViz chart={nps} />
+                    <SingleViz chart={errors} unit="%" />
+                    <EmbeddedViz title={standard.pie.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.pie.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Higher Patches" href={TOP_LINKS.high_patches}>
+                    <SingleViz chart={sla} unit="%" shaded />
+                    <EmbeddedViz title={standard.line.title} height={LINE_H}>
                         <StandardLineChart
                             values={standard.line.values}
                             times={standard.line.times}
-                            panelHeight={vizHeight}
+                            panelHeight={LINE_H}
                             xAxisTitle="Time"
                             yAxisTitle={standard.line.unit || 'Count'}
+                            seriesColor="#4FC3F7"
+                            fitWidth
                         />
-                    </VizPanel>
-                </VizCard>
-                <VizCard headerBlue title={standard.column.title} tools={standard.column.tools}>
-                    <VizPanel height={vizHeight} background="transparent">
-                        <StandardColumnChart
-                            values={standard.column.values}
-                            times={standard.column.times}
-                            panelHeight={vizHeight}
-                            xAxisTitle="Time"
-                            yAxisTitle={standard.column.unit || 'Count'}
-                        />
-                    </VizPanel>
-                </VizCard>
-            </CardGrid>
-
-            <CardGrid columns={3}>
-                {(standard.singles || []).map((feed) => (
-                    <VizCard key={feed.title} headerBlue title={feed.title} tools={feed.tools}>
-                        <VizPanel height={vizHeight} background="transparent">
-                            <StandardSingleValueChart
-                                values={feed.values}
-                                times={feed.times}
-                                unit={
-                                    feed.title === 'Service level' || feed.title === 'SLA' ? '%' : ''
-                                }
-                                panelHeight={vizHeight}
-                            />
-                        </VizPanel>
-                    </VizCard>
-                ))}
-            </CardGrid>
+                    </EmbeddedViz>
+                    <SingleViz chart={uptime} unit="%" shaded />
+                    <SingleViz chart={coverage} unit="%" shaded />
+                    <EmbeddedViz title={standard.severity.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.severity.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Critical Patches" href={TOP_LINKS.critical_patches}>
+                    <SingleViz chart={asSingle(standard.latency, 'Latency')} shaded />
+                    <SingleViz chart={asSingle(standard.changes, 'Changes')} shaded />
+                    <SingleViz chart={asSingle(standard.column, 'Tickets')} shaded />
+                    <SingleViz chart={backlog} shaded />
+                    <SingleViz chart={nps} shaded />
+                    <SingleViz chart={sla} unit="%" />
+                    <div style={{ display: 'flex', gap: 8, minWidth: 0 }}>
+                        <div style={{ flex: '1 1 0', minWidth: 0 }}>
+                            <SingleViz chart={asSingle(errors, 'Queue')} height={PAIR_H} unit="%" />
+                        </div>
+                        <div style={{ flex: '1 1 0', minWidth: 0 }}>
+                            <SingleViz chart={asSingle(coverage, 'Window')} height={PAIR_H} unit="%" />
+                        </div>
+                    </div>
+                </ColumnPanel>
+                <ColumnPanel title="Severity">
+                    <SingleViz chart={asSingle(standard.latency, 'p95')} shaded />
+                    <SingleViz chart={backlog} shaded />
+                    <EmbeddedViz title={standard.severity.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.severity.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Changes">
+                    <SingleViz chart={asSingle(standard.changes, standard.changes.title)} shaded />
+                </ColumnPanel>
+            </div>
         </TabPanel>
     );
 }
 
-/** Renders the Metric tab as area charts plus Metric A and Metric B actions. Works with useProfileData('metric') and StandardLineChart. */
-function MetricTabContent() {
-    const [metricModalOpen, setMetricModalOpen] = useState(false);
-    const vizHeight = VIZ_HEIGHT;
-    const { data, loading, error } = useProfileData('metric', 'all');
-    const metrics = Array.isArray(data?.cards) ? data.cards : [];
+/** Metric tab in the same column cards as Profile, with Metric A and Metric B removed. */
+function MetricTabContent({ entity }) {
+    const { data, loading, error, status } = useProfileData('profile', entity || 'all');
+    const viz = Array.isArray(data?.viz) ? data.viz : [];
+    const standard =
+        (status === 'ok' && data?.standard) || getProfileStandardCharts(entity || 'all');
+    const demoMode = isProfileDemoMode();
 
     return (
         <TabPanel>
-            <FilterRow>
-                <FilterLabel>Metrics</FilterLabel>
-                <ButtonRow>
-                    <Button label="Metric A" appearance="secondary" to={FEEDBACK_URL} />
-                    <Button
-                        label="Metric B"
-                        appearance="secondary"
-                        onClick={() => setMetricModalOpen(true)}
-                    />
-                </ButtonRow>
-            </FilterRow>
-
-            <Modal
-                open={metricModalOpen}
-                onRequestClose={() => setMetricModalOpen(false)}
-                style={profileModalStyle}
-            >
-                <Modal.Header title="Metric B" />
-                <Modal.Body>
-                    <Paragraph>
-                        Placeholder modal for Metric B. Replace this content when you title the
-                        button.
-                    </Paragraph>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button
-                        appearance="primary"
-                        label="Close"
-                        onClick={() => setMetricModalOpen(false)}
-                    />
-                </Modal.Footer>
-            </Modal>
-
+            {demoMode ? (
+                <Message type="info" appearance="fill" style={{ marginBottom: 16 }}>
+                    Demo data — remove <code>?data=demo</code> for live Splunk REST.
+                </Message>
+            ) : null}
+            {status === 'demo-fallback' ? (
+                <Message type="warning" appearance="fill" style={{ marginBottom: 16 }}>
+                    Live loadjob unavailable — showing demo charts. Schedule td_profile_cards and td_profile_charts in so_cyber_profile.
+                </Message>
+            ) : null}
             <PanelStatus
                 loading={loading}
                 error={error}
-                empty={!loading && !error && metrics.length === 0}
+                empty={!loading && !error && viz.length === 0 && !standard.pie}
             />
-
-            <CardGrid columns={2}>
-                {metrics.map((item) => (
-                    <VizCard
-                        key={item.title}
-                        title={item.title}
-                        subheader={item.feed?.subheader}
-                        tools={item.feed?.tools}
-                    >
-                        <VizPanel height={vizHeight} background="transparent">
-                            <StandardLineChart
-                                values={item.feed?.values}
-                                times={item.feed?.times}
-                                panelHeight={vizHeight}
-                                xAxisTitle="Time"
-                                yAxisTitle={item.chart ? 'ms' : 'Count'}
-                            />
-                        </VizPanel>
-                    </VizCard>
-                ))}
-            </CardGrid>
+            <div className="ss-profile-columns ss-profile-columns--four" key={entity || 'all'}>
+                <ColumnPanel title="Health">
+                    <SingleViz chart={standard.singles[1]} unit="%" shaded />
+                    <EmbeddedViz title={standard.pie.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.pie.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                    <EmbeddedViz title={standard.severity.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.severity.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Inventory">
+                    <SingleViz chart={standard.moreSingles[0]} unit="%" />
+                </ColumnPanel>
+                <ColumnPanel title="Activity">
+                    <SingleViz chart={asSingle(standard.latency, 'Latency')} />
+                    <EmbeddedViz title="Volume" height={LINE_H}>
+                        <StandardColumnChart
+                            values={standard.column.values}
+                            times={standard.column.times}
+                            panelHeight={LINE_H}
+                            xAxisTitle="Time"
+                            yAxisTitle="Count"
+                            fitWidth
+                        />
+                    </EmbeddedViz>
+                </ColumnPanel>
+                <ColumnPanel title="Share">
+                    <EmbeddedViz title={standard.pie.title} height={PIE_H}>
+                        <StandardPieChart slices={standard.pie.slices} panelHeight={PIE_H} fitWidth />
+                    </EmbeddedViz>
+                </ColumnPanel>
+            </div>
         </TabPanel>
     );
 }
@@ -410,33 +403,9 @@ function ProfilePage() {
             </TabBar>
             <ProfileChrome entity={entity} onEntityChange={setEntity} />
             {activeTabId === 'profile' ? <ProfileTabContent entity={entity} /> : null}
-            {activeTabId === 'metric' ? <MetricTabContent /> : null}
+            {activeTabId === 'metric' ? <MetricTabContent entity={entity} /> : null}
         </Page>
     );
 }
 
-getUserTheme()
-    .then((theme) => {
-        const themed = {
-            ...theme,
-            fontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            fontFamilyTitle: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            sansFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            serifFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            monoFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            backgroundColorPage: PAGE_BLUE,
-            backgroundColorSection: PAGE_BLUE,
-            backgroundColorPopup: PANEL_BLUE,
-            contentColorDefault: '#FFFFFF',
-            contentColorActive: '#FFFFFF',
-            colorText: '#FFFFFF',
-            colorTextDefault: '#FFFFFF',
-            interactiveColorText: '#FFFFFF',
-        };
-        layout(<ProfilePage />, { theme: themed });
-    })
-    .catch((e) => {
-        const errorEl = document.createElement('span');
-        errorEl.textContent = String(e);
-        document.body.appendChild(errorEl);
-    });
+mountProfileApp(<ProfilePage />);

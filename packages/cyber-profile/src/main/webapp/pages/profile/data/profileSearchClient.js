@@ -5,36 +5,78 @@
 import { filtersToSplunkParams, substituteSplTokens } from '../filters/filtersToSplunkParams.js';
 
 /**
- * Live SPL templates. Replace with product searches; keep $filter_region$ tokens.
- * Field contract for mappers: cards → title,value,delta ;
- * viz → series,_time,value|count (optional card_title for wrapper, distinct from series);
- * metric → title,_time,value|count (optional series for viz subheader, distinct from title).
+ * Saved searches the live site loads with | loadjob.
+ * They live in default/savedsearches.conf. Schedule each one so an artifact exists.
+ * $filter_region$ is the entity selected in the dropdown ("*" when none is picked).
+ * Chart rows use chart, label, _time, value, and optional entity.
  */
+export const LOADJOB_SAVED_SEARCHES = {
+    entity_list: 'nobody:so_cyber_profile:td_entity_list',
+    profile_cards: 'nobody:so_cyber_profile:td_profile_cards',
+    profile_viz: 'nobody:so_cyber_profile:td_profile_charts',
+    profile_metrics: 'nobody:so_cyber_profile:td_profile_metrics',
+};
+
+const ENTITY_FILTER = `
+| where "$filter_region$"="*" OR entity="$filter_region$" OR entity="" OR isnull(entity)`;
+
+function loadjob(savedSearch, filterEntity) {
+    const base = `| loadjob savedsearch="${savedSearch}"`;
+    return filterEntity ? `${base}${ENTITY_FILTER}` : base;
+}
+
 const SEARCH_TEMPLATES = {
-    profile_cards: `
-search index=_internal
-| stats count as value by sourcetype
-| rename sourcetype as title
-| eval delta="live"
-| head 3
-| fields title value delta
-`,
-    profile_viz: `
-search index=_internal
-| timechart span=1h count as value
-| eval series="Events / hour", card_title="Event volume"
-| fields _time series value card_title
-`,
-    profile_metrics: `
-search index=_internal
-| timechart span=1h count as value
-| eval title="Throughput", series="Requests / hour"
-| fields _time title series value
-`,
+    /** Dropdown rows: value, label */
+    entity_list: loadjob(LOADJOB_SAVED_SEARCHES.entity_list, false),
+    /** KPI rows: title, value, delta, optional entity */
+    profile_cards: loadjob(LOADJOB_SAVED_SEARCHES.profile_cards, true),
+    /**
+     * Chart rows: chart, label, _time, value, optional entity.
+     * chart is channels, adoption, tickets, nps, sla, coverage, severity,
+     * latency, changes, errors, uptime, or backlog.
+     */
+    profile_viz: loadjob(LOADJOB_SAVED_SEARCHES.profile_viz, true),
+    /** Metric rows: title, series, _time, value, optional entity */
+    profile_metrics: loadjob(LOADJOB_SAVED_SEARCHES.profile_metrics, true),
 };
 
 const DEFAULT_MAX_WAIT_MS = 300000;
 const POLL_INTERVAL_MS = 250;
+/** One REST call gives up when Splunk Web accepts the connection and never answers. */
+const REQUEST_TIMEOUT_MS = 6000;
+
+function linkAbort(parent, child) {
+    if (!parent) return () => {};
+    if (parent.aborted) {
+        child.abort();
+        return () => {};
+    }
+    const onAbort = () => child.abort();
+    parent.addEventListener('abort', onAbort, { once: true });
+    return () => parent.removeEventListener('abort', onAbort);
+}
+
+/** Fetch that fails instead of waiting forever when Splunk Web stops responding. */
+async function splunkFetch(url, options, parentSignal) {
+    const controller = new AbortController();
+    const unlink = linkAbort(parentSignal, controller);
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+        throwIfAborted(parentSignal);
+        return await fetch(url, { ...options, signal: controller.signal });
+    } catch (err) {
+        if (parentSignal?.aborted) {
+            throw new DOMException('Search aborted', 'AbortError');
+        }
+        if (err?.name === 'AbortError') {
+            throw new Error('Splunk Web did not respond');
+        }
+        throw err;
+    } finally {
+        clearTimeout(timer);
+        unlink();
+    }
+}
 
 /** Finds the Splunkd REST proxy base URL from the page. Works with runProfileSearch. */
 export function getSplunkRestBase() {
@@ -134,9 +176,10 @@ async function waitForJob(base, sid, { onProgress, signal, maxWaitMs = DEFAULT_M
     const deadline = Date.now() + maxWaitMs;
     while (Date.now() < deadline) {
         throwIfAborted(signal);
-        const res = await fetch(
+        const res = await splunkFetch(
             `${base}/services/search/jobs/${encodeURIComponent(sid)}?output_mode=json`,
-            { credentials: 'include', signal }
+            { credentials: 'include' },
+            signal
         );
         const json = await res.json();
         const content = json.entry?.[0]?.content || {};
@@ -181,13 +224,16 @@ export async function runProfileSearch(searchName, filterKey, options = {}) {
         isFailed: false,
     });
 
-    const createRes = await fetch(`${base}/services/search/jobs?output_mode=json`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: body.toString(),
-        signal,
-    });
+    const createRes = await splunkFetch(
+        `${base}/services/search/jobs?output_mode=json`,
+        {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString(),
+        },
+        signal
+    );
     const createJson = await createRes.json();
     const sid = createJson.sid || createJson.entry?.[0]?.content?.sid;
     if (!sid) {
@@ -202,9 +248,10 @@ export async function runProfileSearch(searchName, filterKey, options = {}) {
     await waitForJob(base, sid, { onProgress, signal, maxWaitMs });
     throwIfAborted(signal);
 
-    const resultsRes = await fetch(
+    const resultsRes = await splunkFetch(
         `${base}/services/search/jobs/${encodeURIComponent(sid)}/results?output_mode=json&count=500`,
-        { credentials: 'include', signal }
+        { credentials: 'include' },
+        signal
     );
     return parseResultsJson(await resultsRes.json());
 }

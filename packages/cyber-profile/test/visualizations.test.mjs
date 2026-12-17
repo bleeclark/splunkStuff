@@ -100,7 +100,13 @@ for (const app of apps) {
             path.join(app.root, 'src/main/webapp/pages/profile/ProfileStyles.jsx'),
             'utf8'
         );
-        assert.equal(index.includes('const VIZ_HEIGHT = VIZ_PANEL_HEIGHT'), true);
+        if (app.id === 'so_cyber_profile') {
+            assert.equal(index.includes('const SINGLE_H = 156'), true);
+            assert.equal(index.includes('<ColumnPanel'), true);
+            assert.equal(index.includes('seriesColor="#4FC3F7"'), true);
+        } else {
+            assert.equal(index.includes('const VIZ_HEIGHT = VIZ_PANEL_HEIGHT'), true);
+        }
         assert.equal(VIZ_PANEL_HEIGHT >= 280, true);
         assert.match(SPLUNK_SANS, /Splunk Platform Sans/);
         assert.match(SPLUNK_SANS, /Proxima Nova/);

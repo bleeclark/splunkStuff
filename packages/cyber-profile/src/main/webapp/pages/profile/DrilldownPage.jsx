@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import layout from '@splunk/react-page/18';
-import { getUserTheme } from '@splunk/splunk-utils/themes';
+import { mountProfileApp } from './mountProfileApp';
 
 import Button from '@splunk/react-ui/Button';
 import Text from '@splunk/react-ui/Text';
@@ -55,7 +54,7 @@ function MetricCard({ feed }) {
                         background="transparent"
                         showMajor={false}
                         goodColor={LIGHT_ACCENT}
-                        badColor="#FFB020"
+                        badColor="#DFA611"
                         textColor={LIGHT_INK}
                         colorPlacement="none"
                         padLeft={2}
@@ -84,7 +83,7 @@ export function DrilldownApp({ pageId, title }) {
         label3: 'any',
     });
 
-    const metrics = getDrilldownMetrics(pageId);
+    const metrics = getDrilldownMetrics(pageId, applied);
 
     const onSubmit = () => {
         setApplied({ host, label1, label2, label3 });
@@ -114,7 +113,7 @@ export function DrilldownApp({ pageId, title }) {
                         />
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label1-${pageId}`}>Label</label>
+                        <label htmlFor={`label1-${pageId}`}>Region</label>
                         <Select
                             id={`label1-${pageId}`}
                             value={label1}
@@ -122,7 +121,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel1(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
                             <Select.Option label="Region A" value="region_a" />
@@ -130,7 +129,7 @@ export function DrilldownApp({ pageId, title }) {
                         </Select>
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label2-${pageId}`}>Label</label>
+                        <label htmlFor={`label2-${pageId}`}>Tier</label>
                         <Select
                             id={`label2-${pageId}`}
                             value={label2}
@@ -138,7 +137,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel2(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Select…" value="" />
                             <Select.Option label="Tier 1" value="tier1" />
@@ -146,7 +145,7 @@ export function DrilldownApp({ pageId, title }) {
                         </Select>
                     </div>
                     <div style={{ flex: '1 1 140px' }}>
-                        <label htmlFor={`label3-${pageId}`}>Label</label>
+                        <label htmlFor={`label3-${pageId}`}>Environment</label>
                         <Select
                             id={`label3-${pageId}`}
                             value={label3}
@@ -154,7 +153,7 @@ export function DrilldownApp({ pageId, title }) {
                                 setLabel3(value);
                                 setSubmitted(false);
                             }}
-                            style={{ minWidth: 140, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
                             <Select.Option label="Any" value="any" />
                             <Select.Option label="Prod" value="prod" />
@@ -209,10 +208,22 @@ export function DrilldownApp({ pageId, title }) {
                                 · host <code>{applied.host}</code>
                             </>
                         ) : null}
+                        {applied.label1 ? (
+                            <>
+                                {' '}
+                                · region <code>{applied.label1 === 'region_a' ? 'Region A' : 'Region B'}</code>
+                            </>
+                        ) : null}
+                        {applied.label2 ? (
+                            <>
+                                {' '}
+                                · tier <code>{applied.label2 === 'tier1' ? 'Tier 1' : 'Tier 2'}</code>
+                            </>
+                        ) : null}
                         {applied.label3 !== 'any' ? (
                             <>
                                 {' '}
-                                · label <code>{applied.label3}</code>
+                                · environment <code>{applied.label3 === 'prod' ? 'Prod' : 'Non-prod'}</code>
                             </>
                         ) : null}
                     </p>
@@ -224,7 +235,10 @@ export function DrilldownApp({ pageId, title }) {
                         }}
                     >
                         {metrics.map((feed) => (
-                            <MetricCard key={feed.title} feed={feed} />
+                            <MetricCard
+                                key={feed.title}
+                                feed={feed}
+                            />
                         ))}
                     </div>
                 </>
@@ -235,30 +249,16 @@ export function DrilldownApp({ pageId, title }) {
 
 /** Mounts a light drilldown page. Works with the endpoints and assets-inventory views. */
 export function mountDrilldownPage(pageId, title) {
-    getUserTheme()
-        .then((theme) => {
-            const themed = {
-                ...theme,
-                fontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                fontFamilyTitle: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                sansFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                serifFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                monoFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                backgroundColorPage: LIGHT_PAGE_BG,
-                backgroundColorSection: LIGHT_PAGE_BG,
-                backgroundColorPopup: LIGHT_CARD,
-                contentColorDefault: LIGHT_INK,
-                contentColorActive: LIGHT_INK,
-                colorText: LIGHT_INK,
-                colorTextDefault: LIGHT_INK,
-                interactiveColorText: LIGHT_INK,
-                interactiveColorPrimary: LIGHT_ACCENT,
-            };
-            layout(<DrilldownApp pageId={pageId} title={title} />, { theme: themed });
-        })
-        .catch((e) => {
-            const errorEl = document.createElement('span');
-            errorEl.textContent = String(e);
-            document.body.appendChild(errorEl);
-        });
+    mountProfileApp(<DrilldownApp pageId={pageId} title={title} />, {
+        colorScheme: 'light',
+        backgroundColorPage: LIGHT_PAGE_BG,
+        backgroundColorSection: LIGHT_PAGE_BG,
+        backgroundColorPopup: LIGHT_CARD,
+        contentColorDefault: LIGHT_INK,
+        contentColorActive: LIGHT_INK,
+        colorText: LIGHT_INK,
+        colorTextDefault: LIGHT_INK,
+        interactiveColorText: LIGHT_INK,
+        interactiveColorPrimary: LIGHT_ACCENT,
+    });
 }

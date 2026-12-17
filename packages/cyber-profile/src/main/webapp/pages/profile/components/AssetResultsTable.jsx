@@ -37,14 +37,14 @@ export default function AssetResultsTable({
                 style={{
                     border: '1px solid rgba(255,255,255,0.14)',
                     borderRadius: 10,
-                    overflow: 'hidden',
+                    overflowX: 'auto',
                     background: 'rgba(0,0,0,0.15)',
                     minHeight: 120,
                 }}
             >
                 {!active ? (
                     <div className="ss-profile-results-empty">
-                        Select Asset Details filters or enter a search to populate results.
+                        Select an entity to load results. Asset Details filters narrow the list.
                     </div>
                 ) : rows.length === 0 ? (
                     <div className="ss-profile-results-empty">No results found.</div>

@@ -1,10 +1,10 @@
 <nav>
     <view name="profile" default="true" />
-    <view name="page_assets" />
     <collection label="Documentation">
-        <view name="profile_assets" />
-        <view name="profile_high_patches" />
-        <view name="profile_critical_patches" />
-        <view name="profile_endpoints" />
+        <a href="https://example.com/doc-one" target="_blank">Link 1</a>
+        <a href="https://example.com/doc-two" target="_blank">Link 2</a>
+        <a href="https://example.com/doc-three" target="_blank">Link 3</a>
+        <a href="https://example.com/doc-four" target="_blank">Link 4</a>
     </collection>
+    <a href="/app/so_cyber_profile/page_assets" target="_blank">Assets Inv</a>
 </nav>

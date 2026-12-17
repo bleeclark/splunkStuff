@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import layout from '@splunk/react-page/18';
-import { getUserTheme } from '@splunk/splunk-utils/themes';
+import { mountProfileApp } from '../profile/mountProfileApp';
 
 import Button from '@splunk/react-ui/Button';
 import TextArea from '@splunk/react-ui/TextArea';
@@ -18,6 +17,7 @@ import {
     MUTED,
 } from '../profile/ProfileStyles';
 import { DEMO_ASSETS as ASSET_ROWS } from '../profile/data/cybersecurityDemoFeeds';
+import { submitSnowTicket } from './submitSnowTicket';
 
 const PROFILE_URL = '/app/so_cyber_profile/profile';
 
@@ -81,11 +81,28 @@ function FeedbackForm() {
     const prefillAssets = useMemo(() => readPrefillAssets(), []);
     const [name, setName] = useState('');
     const [message, setMessage] = useState(() => buildPrefillMessage(prefillAssets));
-    const [submitted, setSubmitted] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [result, setResult] = useState(null);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmitted(true);
+        setSubmitting(true);
+        setResult(null);
+        try {
+            const ticket = await submitSnowTicket({
+                name,
+                message,
+                assets: prefillAssets,
+            });
+            setResult(ticket);
+        } catch (err) {
+            setResult({
+                status: 'error',
+                message: String(err?.message || err),
+            });
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -107,9 +124,19 @@ function FeedbackForm() {
                     {prefillAssets.length === 1 ? '' : 's'} on Profile.
                 </Message>
             ) : null}
-            {submitted ? (
-                <Message type="success" appearance="fill">
-                    Thanks — your feedback was recorded locally (placeholder SNOW ticket draft).
+            {result?.status === 'created' ? (
+                <Message type="success" appearance="fill" style={{ marginBottom: 14 }}>
+                    ServiceNow ticket {result.number} was created.
+                </Message>
+            ) : null}
+            {result?.status === 'queued' ? (
+                <Message type="warning" appearance="fill" style={{ marginBottom: 14 }}>
+                    {result.message}
+                </Message>
+            ) : null}
+            {result?.status === 'error' ? (
+                <Message type="error" appearance="fill" style={{ marginBottom: 14 }}>
+                    {result.message}
                 </Message>
             ) : null}
             <form onSubmit={handleSubmit}>
@@ -134,8 +161,9 @@ function FeedbackForm() {
                     <Button
                         className="ss-feedback-submit"
                         appearance="primary"
-                        label="Submit"
+                        label={submitting ? 'Submitting…' : 'Submit'}
                         type="submit"
+                        disabled={submitting}
                         style={{
                             background: ACCENT_GOLD,
                             borderColor: ACCENT_GOLD,
@@ -146,8 +174,9 @@ function FeedbackForm() {
                 </div>
             </form>
             <p style={{ color: MUTED, fontSize: 13, marginTop: 16, marginBottom: 0 }}>
-                Placeholder feedback page (SNOW ticket draft). Wire to a Splunk collection or
-                ServiceNow webhook when ready.
+                Submit opens a ServiceNow incident. Set instance, user, and password in
+                local/snow.conf on the Splunk server. Until then the request is saved to
+                lookups/snow_ticket_queue.csv.
             </p>
         </div>
     );
@@ -181,23 +210,4 @@ function FeedbackPage() {
     );
 }
 
-getUserTheme()
-    .then((theme) => {
-        const themed = {
-            ...theme,
-            fontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            fontFamilyTitle: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            sansFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            serifFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            monoFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-            backgroundColorPage: PAGE_BLUE,
-            backgroundColorSection: PAGE_BLUE,
-            backgroundColorPopup: CARD_NAVY,
-        };
-        layout(<FeedbackPage />, { theme: themed });
-    })
-    .catch((e) => {
-        const errorEl = document.createElement('span');
-        errorEl.textContent = String(e);
-        document.body.appendChild(errorEl);
-    });
+mountProfileApp(<FeedbackPage />, { backgroundColorPopup: CARD_NAVY });

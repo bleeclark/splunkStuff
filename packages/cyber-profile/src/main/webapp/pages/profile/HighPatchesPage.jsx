@@ -1,17 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import layout from '@splunk/react-page/18';
-import { getUserTheme } from '@splunk/splunk-utils/themes';
+import { mountProfileApp } from './mountProfileApp';
 
 import Button from '@splunk/react-ui/Button';
 import Modal from '@splunk/react-ui/Modal';
 import Paragraph from '@splunk/react-ui/Paragraph';
 import Select from '@splunk/react-ui/Select';
 
-import {
-    assetFiltersActive,
-    filterDemoAssets,
-    ENTITY_OPTIONS,
-} from './data/cybersecurityDemoFeeds';
+import { filterDemoAssets } from './data/cybersecurityDemoFeeds';
+import { useEntityOptions } from './hooks/useEntityOptions';
 import HighPatchesVizLayout from './components/HighPatchesVizLayout';
 import AssetDetailsFilters from './components/AssetDetailsFilters';
 import AssetResultsTable from './components/AssetResultsTable';
@@ -19,8 +15,6 @@ import {
     Page,
     PageHeader,
     FilterLabel,
-    PAGE_BLUE,
-    PANEL_BLUE,
     profileModalStyle,
 } from './ProfileStyles';
 
@@ -35,13 +29,14 @@ const DEFAULT_ASSET_FILTERS = {
 };
 
 /** High Patches drilldown: entity filter, charts, asset filters, and the results table. Works with HighPatchesVizLayout and AssetResultsTable. */
-function HighPatchesApp({ title }) {
+function HighPatchesApp() {
     const [entity, setEntity] = useState('');
     const [mode, setMode] = useState('assets');
     const [filters, setFilters] = useState(DEFAULT_ASSET_FILTERS);
     const [selectedIds, setSelectedIds] = useState([]);
     const [instructionsOpen, setInstructionsOpen] = useState(false);
     const instructionsRef = useRef(null);
+    const entityOptions = useEntityOptions();
 
     const filterState = useMemo(
         () => ({
@@ -52,7 +47,7 @@ function HighPatchesApp({ title }) {
         [filters, entity, mode]
     );
 
-    const tableActive = Boolean(entity) && assetFiltersActive(filters);
+    const tableActive = Boolean(entity);
     const rows = useMemo(
         () => (tableActive ? filterDemoAssets(filterState) : []),
         [tableActive, filterState]
@@ -64,18 +59,18 @@ function HighPatchesApp({ title }) {
 
     return (
         <Page>
-            <PageHeader title={title || 'High Patches'} />
+            <PageHeader title="Cyber Profile" />
 
             <div className="ss-profile-entity-bar">
-                <div style={{ minWidth: 200, flex: '1 1 240px', maxWidth: 340 }}>
+                <div style={{ minWidth: 0, flex: '1 1 240px', maxWidth: 'min(340px, 100%)' }}>
                     <FilterLabel>Select an Entity</FilterLabel>
                     <div style={{ marginTop: 6 }}>
                         <Select
                             value={entity}
                             onChange={(e, { value }) => setEntity(value)}
-                            style={{ minWidth: 200, maxWidth: '100%' }}
+                            style={{ width: '100%', minWidth: 0, maxWidth: '100%' }}
                         >
-                            {ENTITY_OPTIONS.map((opt) => (
+                            {entityOptions.map((opt) => (
                                 <Select.Option
                                     key={opt.value || 'empty'}
                                     label={opt.label}
@@ -111,7 +106,7 @@ function HighPatchesApp({ title }) {
                 />
             </div>
 
-            <HighPatchesVizLayout zeroed={!entity} />
+            <HighPatchesVizLayout zeroed={!entity} entity={entity} mode={mode} filters={filters} />
 
             <AssetDetailsFilters
                 filters={filters}
@@ -158,30 +153,6 @@ function HighPatchesApp({ title }) {
 }
 
 /** Mounts the High Patches page with the Splunk theme. Works with the profile_high_patches view. */
-export function mountHighPatchesPage(title) {
-    getUserTheme()
-        .then((theme) => {
-            const themed = {
-                ...theme,
-                fontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                fontFamilyTitle: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                sansFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                serifFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                monoFontFamily: "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
-                backgroundColorPage: PAGE_BLUE,
-                backgroundColorSection: PAGE_BLUE,
-                backgroundColorPopup: PANEL_BLUE,
-                contentColorDefault: '#FFFFFF',
-                contentColorActive: '#FFFFFF',
-                colorText: '#FFFFFF',
-                colorTextDefault: '#FFFFFF',
-                interactiveColorText: '#FFFFFF',
-            };
-            layout(<HighPatchesApp title={title || 'High Patches'} />, { theme: themed });
-        })
-        .catch((e) => {
-            const errorEl = document.createElement('span');
-            errorEl.textContent = String(e);
-            document.body.appendChild(errorEl);
-        });
+export function mountHighPatchesPage() {
+    mountProfileApp(<HighPatchesApp />);
 }

@@ -4,21 +4,23 @@ import { SPLUNK_SANS } from '../../components/visualizations/chartModel';
 
 export { SPLUNK_SANS };
 
-/** Modern SOC / cybersecurity ops surface */
-export const PAGE_BLUE = '#050B14';
-export const PANEL_BLUE = '#0E1A2B';
-export const CARD_NAVY = '#0A1524';
-export const ACCENT_GOLD = '#3DDCFF';
-export const ACCENT_TEAL = '#00D4AA';
-export const MUTED = 'rgba(186, 210, 230, 0.72)';
-export const BORDER = 'rgba(61, 220, 255, 0.18)';
-export const VIZ_HEADER = '#102033';
-export const VIZ_BODY = '#07111F';
-export const VIZ_BORDER = 'rgba(61, 220, 255, 0.28)';
+/** Same blue and gold palette as Profile Demo 6. Chart cards sit on VIZ_CARD_BG. */
+export const PAGE_BLUE = '#002D5A';
+export const PANEL_BLUE = '#6FA0C8';
+export const CARD_NAVY = '#0E3A6B';
+export const ACCENT_GOLD = '#DFA611';
+export const ACCENT_TEAL = '#5B9BD5';
+export const MUTED = 'rgba(255,255,255,0.78)';
+export const BORDER = 'rgba(255,255,255,0.16)';
+export const VIZ_HEADER = '#7AA8CC';
+export const VIZ_BODY = '#0C2E57';
+/** Card fill behind a chart. The visualization stays transparent on top of this. */
+export const VIZ_CARD_BG = '#01417F';
+export const VIZ_BORDER = 'rgba(122, 168, 204, 0.45)';
 export const INSTRUCTION_BTN = {
-    background: 'rgba(61, 220, 255, 0.12)',
-    color: '#E8F7FF',
-    borderColor: 'rgba(61, 220, 255, 0.45)',
+    background: '#FFFFFF',
+    color: '#1D2733',
+    borderColor: '#FFFFFF',
 };
 
 const RESPONSIVE_STYLE_ID = 'ss-cyber-profile-responsive';
@@ -28,12 +30,9 @@ const RESPONSIVE_CSS = `
   min-height: 100vh;
   width: 100%;
   box-sizing: border-box;
-  color: #E8F7FF;
-  padding: 18px 22px 40px;
-  background:
-    radial-gradient(1200px 500px at 12% -10%, rgba(61, 220, 255, 0.14), transparent 55%),
-    radial-gradient(900px 420px at 92% 0%, rgba(0, 212, 170, 0.10), transparent 50%),
-    linear-gradient(180deg, #07111F 0%, ${PAGE_BLUE} 42%, #03070D 100%);
+  color: #FFFFFF;
+  padding: 16px 20px 36px;
+  background: ${PAGE_BLUE};
   font-family: ${SPLUNK_SANS};
 }
 .ss-profile-page button,
@@ -48,8 +47,43 @@ const RESPONSIVE_CSS = `
   font-family: ${SPLUNK_SANS} !important;
 }
 .ss-profile-page__inner {
-  max-width: 1400px;
+  max-width: none;
   margin: 0 auto;
+}
+.ss-column-body {
+  gap: 10px;
+}
+.ss-viz-card--embedded {
+  background: rgba(4, 28, 58, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 16px rgba(0, 10, 28, 0.22);
+}
+.ss-profile-columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.ss-profile-columns--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ss-profile-columns a {
+  color: #FFFFFF !important;
+}
+@media (max-width: 1100px) {
+  .ss-profile-columns,
+  .ss-profile-columns--four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .ss-profile-columns,
+  .ss-profile-columns--four {
+    grid-template-columns: 1fr;
+  }
 }
 .ss-profile-kpi-card {
   background: ${VIZ_BODY};
@@ -60,27 +94,24 @@ const RESPONSIVE_CSS = `
   min-height: 148px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.28);
 }
 .ss-profile-kpi-card__title {
   display: block;
   width: 100%;
   text-align: left;
-  background: linear-gradient(90deg, #0F2438 0%, #12304A 100%);
+  background: ${VIZ_HEADER};
   border: 0;
-  border-bottom: 1px solid ${VIZ_BORDER};
-  padding: 8px 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: ${ACCENT_GOLD};
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: #FFFFFF;
   cursor: pointer;
   font-family: ${SPLUNK_SANS};
 }
 .ss-profile-kpi-card__title:hover,
 .ss-profile-kpi-card__title:focus {
-  background: linear-gradient(90deg, #14304A 0%, #18405F 100%);
+  background: #8BB4D4;
   color: #FFFFFF;
   outline: none;
 }
@@ -98,28 +129,46 @@ const RESPONSIVE_CSS = `
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 10px 14px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   padding: 12px 14px;
-  border: 1px solid ${BORDER};
-  border-radius: 6px;
-  background: rgba(8, 18, 32, 0.72);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: #01417F;
+  box-shadow: 0 10px 24px rgba(0, 12, 32, 0.22);
+  overflow: visible;
+}
+.ss-profile-entity-bar > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.ss-profile-entity-select {
+  width: 152px;
+  max-width: 152px;
+  flex: 0 0 152px;
+}
+.ss-profile-entity-select [role="combobox"],
+.ss-profile-entity-select button {
+  width: 152px !important;
+  max-width: 152px !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  background: #3C444D !important;
+  background-color: #3C444D !important;
+  border-color: #3C444D !important;
+  color: #FFFFFF !important;
 }
 .ss-profile-asset-details {
   margin-top: 10px;
-  padding: 14px 16px 18px;
+  padding: 12px 14px 16px;
   border: 1px solid ${BORDER};
-  border-radius: 6px;
-  background: rgba(7, 17, 31, 0.88);
-  box-shadow: inset 0 1px 0 rgba(61, 220, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
 }
 .ss-profile-asset-details h3 {
   margin: 0 0 14px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: ${ACCENT_TEAL};
+  color: #FFFFFF;
   font-family: ${SPLUNK_SANS};
 }
 .ss-profile-radio-group {
@@ -129,12 +178,18 @@ const RESPONSIVE_CSS = `
 }
 .ss-profile-radio {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-size: 13px;
-  color: #E8F7FF;
+  line-height: 1.35;
+  color: #FFFFFF;
   cursor: pointer;
   user-select: none;
+  max-width: 100%;
+}
+.ss-profile-radio span {
+  min-width: 0;
+  white-space: normal;
 }
 .ss-profile-radio input {
   accent-color: ${ACCENT_TEAL};
@@ -144,7 +199,7 @@ const RESPONSIVE_CSS = `
 }
 .ss-profile-mode-tabs {
   display: inline-flex;
-  border: 1px solid rgba(61, 220, 255, 0.35);
+  border: 1px solid rgba(255,255,255,0.35);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -160,15 +215,15 @@ const RESPONSIVE_CSS = `
 .ss-profile-results-table th,
 .ss-profile-results-table td {
   padding: 9px 10px;
-  border-bottom: 1px solid rgba(61, 220, 255, 0.12);
+  border-bottom: 1px solid ${BORDER};
   text-align: left;
 }
 .ss-profile-results-table th {
-  color: ${ACCENT_GOLD};
-  font-weight: 700;
-  font-size: 10px;
+  color: ${MUTED};
+  font-weight: 600;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   font-family: ${SPLUNK_SANS};
 }
 .ss-profile-results-empty {
@@ -198,29 +253,72 @@ const RESPONSIVE_CSS = `
 .ss-profile-page button,
 .ss-profile-page [role="tab"],
 .ss-profile-page a {
-  color: #E8F7FF !important;
+  color: #FFFFFF !important;
 }
+.ss-profile-entity-bar button,
+.ss-profile-entity-bar a,
 .ss-profile-page .ss-profile-instruction-btn button,
 .ss-profile-page .ss-profile-instruction-btn [role="button"],
 .ss-profile-page .ss-profile-instruction-btn a {
-  background: rgba(61, 220, 255, 0.12) !important;
-  color: #E8F7FF !important;
-  border-color: rgba(61, 220, 255, 0.4) !important;
+  background: #0C59A6 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #002D5A !important;
+  border-color: #002D5A !important;
+}
+.ss-profile-entity-bar .ss-profile-entity-select button,
+.ss-profile-entity-bar .ss-profile-entity-select [role="combobox"] {
+  background: #3C444D !important;
+  background-color: #3C444D !important;
+  border-color: #3C444D !important;
+  color: #FFFFFF !important;
+  font-weight: 400 !important;
 }
 .ss-profile-standard-viz {
   width: 100%;
   height: 100%;
 }
 .ss-profile-standard-viz text {
-  fill: #E8F7FF !important;
+  fill: #FFFFFF !important;
   font-family: ${SPLUNK_SANS} !important;
 }
 .ss-profile-standard-viz .highcharts-axis-line,
 .ss-profile-standard-viz .highcharts-tick {
-  stroke: rgba(232, 247, 255, 0.55) !important;
+  stroke: rgba(255, 255, 255, 0.55) !important;
 }
 .ss-profile-standard-viz .highcharts-grid-line {
-  stroke: rgba(232, 247, 255, 0.18) !important;
+  stroke: rgba(255, 255, 255, 0.18) !important;
+}
+.ss-profile-standard-viz .highcharts-background {
+  fill: transparent !important;
+}
+.ss-profile-standard-viz [data-test="majorValue"] {
+  line-height: 1 !important;
+  height: auto !important;
+}
+.ss-profile-standard-viz [data-test="majorValue"]::before,
+.ss-profile-standard-viz [data-test="majorValue"]::after {
+  line-height: 1 !important;
+  height: auto !important;
+  vertical-align: baseline !important;
+}
+.ss-profile-standard-viz [data-test="trendValue"],
+.ss-profile-standard-viz [data-test="trendValueIndicator"] {
+  line-height: 1 !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+.ss-profile-standard-viz [data-test="overflowWrapper"] {
+  padding: 2px 8px 0 !important;
+  box-sizing: border-box;
+  justify-content: center !important;
+}
+.ss-profile-standard-viz [data-test="single-value-row-align-center"] {
+  max-width: 100%;
+  width: auto !important;
+  margin-left: auto;
+  margin-right: auto;
+  justify-content: center !important;
+  box-sizing: border-box;
 }
 .ss-profile-filter-row {
   display: flex;
@@ -246,16 +344,16 @@ const RESPONSIVE_CSS = `
   margin-top: 8px;
 }
 .ss-feedback-card {
-  color: #E8F7FF;
+  color: #FFFFFF;
 }
 .ss-feedback-card label,
 .ss-feedback-card [class*="ControlGroup"] {
-  color: #E8F7FF !important;
+  color: #FFFFFF !important;
 }
 .ss-feedback-submit {
-  background: ${ACCENT_TEAL} !important;
-  border-color: ${ACCENT_TEAL} !important;
-  color: #031018 !important;
+  background: ${ACCENT_GOLD} !important;
+  border-color: ${ACCENT_GOLD} !important;
+  color: ${PAGE_BLUE} !important;
 }
 .ss-profile-modal {
   max-width: min(480px, calc(100vw - 24px)) !important;
@@ -325,7 +423,7 @@ export function PageHeader({ title, ...rest }) {
                     fontWeight: 700,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
-                    color: ACCENT_TEAL,
+                    color: ACCENT_GOLD,
                     marginBottom: 8,
                     fontFamily: SPLUNK_SANS,
                 }}
@@ -338,7 +436,7 @@ export function PageHeader({ title, ...rest }) {
                     fontSize: 32,
                     fontWeight: 700,
                     lineHeight: 1.12,
-                    color: '#F3FBFF',
+                    color: '#FFFFFF',
                     letterSpacing: '-0.03em',
                     fontFamily: SPLUNK_SANS,
                 }}
@@ -351,7 +449,7 @@ export function PageHeader({ title, ...rest }) {
                     height: 2,
                     width: 72,
                     borderRadius: 2,
-                    background: `linear-gradient(90deg, ${ACCENT_GOLD}, ${ACCENT_TEAL})`,
+                    background: ACCENT_GOLD,
                 }}
             />
         </div>
@@ -433,7 +531,7 @@ export function CardGrid({ children, columns = 3, ...rest }) {
 
 /** Section title with an accent bar. Works with KPI and visualization sections. */
 export function SectionHeading({ children, subtitle, tone = 'kpi', ...rest }) {
-    const accent = tone === 'viz' ? ACCENT_GOLD : ACCENT_TEAL;
+    const accent = tone === 'viz' ? ACCENT_TEAL : ACCENT_GOLD;
     return (
         <div style={{ marginBottom: 12, marginTop: tone === 'viz' ? 8 : 0 }} {...rest}>
             <div
@@ -462,7 +560,7 @@ export function SummaryCard({ title, children, ...rest }) {
             style={{
                 background: PANEL_BLUE,
                 border: `1px solid ${BORDER}`,
-                borderLeft: `3px solid ${ACCENT_TEAL}`,
+                borderLeft: `3px solid ${ACCENT_GOLD}`,
                 borderRadius: 6,
                 padding: '16px 18px',
                 boxSizing: 'border-box',
@@ -488,57 +586,131 @@ export function SummaryCard({ title, children, ...rest }) {
     );
 }
 
-/** Card chrome around a chart, including the title, text row, and info button. Works with VizTools and the standard charts. */
-export function VizCard({ title, subheader, headerBlue = false, href, tools = null, children, ...rest }) {
-    const name = title || subheader;
-    const caption = title && subheader ? subheader : null;
+/** Column title plus one dark panel that holds every visualization under that title. Works with the profile tab. */
+export function ColumnPanel({ title, href, plain = false, children }) {
     const titleStyle = {
         display: 'block',
-        background: headerBlue
-            ? 'linear-gradient(90deg, #0F2438 0%, #12304A 100%)'
-            : 'transparent',
-        padding: headerBlue ? '9px 12px' : '4px 4px 8px',
-        borderRadius: headerBlue ? 6 : 0,
-        border: headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
-        borderBottom: headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
-        fontSize: 12,
-        fontWeight: 700,
-        color: headerBlue ? ACCENT_GOLD : '#F3FBFF',
-        letterSpacing: headerBlue ? '0.06em' : '-0.01em',
-        textTransform: headerBlue ? 'uppercase' : 'none',
+        boxSizing: 'border-box',
+        minHeight: 40,
+        height: 'auto',
+        background: plain ? 'transparent' : VIZ_HEADER,
+        borderBottom: plain ? 'none' : `2px solid ${ACCENT_GOLD}`,
+        padding: '8px 14px',
+        fontSize: 14,
+        fontWeight: 600,
+        letterSpacing: '0.01em',
+        textTransform: 'none',
+        color: '#FFFFFF',
         fontFamily: SPLUNK_SANS,
-        overflow: 'hidden',
-        whiteSpace: 'nowrap',
-        textOverflow: 'ellipsis',
-        lineHeight: 1.3,
         textDecoration: 'none',
-        cursor: href ? 'pointer' : 'default',
-        paddingRight:
-            tools && tools.showInfo !== false && String(tools.infoText || '').trim() ? 36 : undefined,
+        lineHeight: 1.3,
+        whiteSpace: 'normal',
+        overflow: 'visible',
+        overflowWrap: 'anywhere',
     };
     return (
         <div
             style={{
+                display: 'flex',
+                flexDirection: 'column',
+                minWidth: 0,
+                height: '100%',
+                borderRadius: 16,
+                overflow: 'hidden',
+                border: '1px solid rgba(255, 255, 255, 0.16)',
+                boxShadow: '0 14px 32px rgba(0, 10, 28, 0.28)',
+                background: VIZ_CARD_BG,
+            }}
+        >
+            {href ? (
+                <a href={href} title={title} style={titleStyle}>
+                    {title}
+                </a>
+            ) : (
+                <div title={title} style={titleStyle}>
+                    {title}
+                </div>
+            )}
+            <div
+                className="ss-column-body"
+                style={{
+                    background: VIZ_CARD_BG,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: '1 1 auto',
+                    gap: 10,
+                    padding: plain ? '10px 10px 14px' : '12px 10px 14px',
+                    boxSizing: 'border-box',
+                }}
+            >
+                {children}
+            </div>
+        </div>
+    );
+}
+
+/** Card chrome around a chart. Embedded cards sit inside a column panel. Works with VizTools and the standard charts. */
+export function VizCard({ title, subheader, headerBlue = false, embedded = false, href, tools = null, children, ...rest }) {
+    const name = title || subheader;
+    const caption = title && subheader ? subheader : null;
+    const titleStyle = {
+        display: 'block',
+        background: !embedded && headerBlue ? VIZ_HEADER : 'transparent',
+        padding: embedded ? 0 : headerBlue ? '9px 12px' : '4px 4px 8px',
+        borderRadius: !embedded && headerBlue ? 6 : 0,
+        border: !embedded && headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
+        borderBottom: !embedded && headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
+        fontSize: embedded ? 13 : 12,
+        fontWeight: 700,
+        color: '#FFFFFF',
+        letterSpacing: '-0.01em',
+        textTransform: 'none',
+        fontFamily: SPLUNK_SANS,
+        overflow: 'visible',
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
+        lineHeight: 1.3,
+        textDecoration: 'none',
+        cursor: href ? 'pointer' : 'default',
+    };
+    return (
+        <div
+            {...rest}
+            className={embedded ? 'ss-viz-card ss-viz-card--embedded' : 'ss-viz-card'}
+            style={{
                 position: 'relative',
-                background: headerBlue ? VIZ_BODY : 'transparent',
-                border: headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
-                borderRadius: 6,
+                display: 'flex',
+                flexDirection: 'column',
+                width: '100%',
+                background: embedded ? undefined : headerBlue ? VIZ_BODY : 'transparent',
+                border: embedded ? undefined : headerBlue ? `1px solid ${VIZ_BORDER}` : 'none',
+                borderRadius: embedded ? undefined : 10,
                 overflow: 'hidden',
                 boxSizing: 'border-box',
-                boxShadow: headerBlue ? '0 10px 24px rgba(0,0,0,0.28)' : 'none',
+                boxShadow: !embedded && headerBlue ? '0 10px 24px rgba(0,0,0,0.28)' : undefined,
             }}
-            {...rest}
         >
             {name ? (
-                href ? (
-                    <a href={href} title={name} style={titleStyle}>
-                        {name}
-                    </a>
-                ) : (
-                    <div title={name} style={titleStyle}>
-                        {name}
-                    </div>
-                )
+                <div
+                    style={{
+                        position: 'relative',
+                        display: 'flex',
+                        alignItems: 'center',
+                        minHeight: embedded ? 28 : undefined,
+                        padding: embedded ? (tools ? '8px 28px 0 12px' : '8px 12px 0') : undefined,
+                    }}
+                >
+                    {href ? (
+                        <a href={href} title={name} style={titleStyle}>
+                            {name}
+                        </a>
+                    ) : (
+                        <div title={name} style={titleStyle}>
+                            {name}
+                        </div>
+                    )}
+                    {embedded ? <VizTools tools={tools} part="info" /> : null}
+                </div>
             ) : null}
             {caption ? (
                 <div
@@ -548,7 +720,7 @@ export function VizCard({ title, subheader, headerBlue = false, href, tools = nu
                         fontSize: 12,
                         fontWeight: 400,
                         color: MUTED,
-                        padding: headerBlue ? '8px 16px 4px' : '0 4px 8px',
+                        padding: headerBlue && !embedded ? '8px 16px 4px' : '0 14px 4px',
                         lineHeight: 1.35,
                         overflow: 'hidden',
                         whiteSpace: 'nowrap',
@@ -559,14 +731,25 @@ export function VizCard({ title, subheader, headerBlue = false, href, tools = nu
                     {caption}
                 </div>
             ) : null}
-            <VizTools tools={tools} />
-            <div style={{ padding: headerBlue ? '8px 12px 12px' : '0 4px 8px' }}>{children}</div>
+            <VizTools tools={tools} part="row" />
+            <div
+                style={{
+                    position: 'relative',
+                    flex: '1 1 auto',
+                    width: '100%',
+                    background: embedded ? 'transparent' : undefined,
+                    padding: embedded ? 0 : headerBlue ? '8px 12px 12px' : '0 4px 8px',
+                }}
+            >
+                {embedded ? null : <VizTools tools={tools} part="info" />}
+                {children}
+            </div>
         </div>
     );
 }
 
 /** Fixed-height frame that holds one chart. Works with StandardSplunkViz inside VizCard. */
-export function VizPanel({ children, width = '100%', height = 200, background = 'transparent', ...rest }) {
+export function VizPanel({ children, width = '100%', height = 200, background = 'transparent', overflow = 'hidden', ...rest }) {
     return (
         <div
             style={{
@@ -576,7 +759,7 @@ export function VizPanel({ children, width = '100%', height = 200, background = 
                 color: '#FFFFFF',
                 padding: 0,
                 boxSizing: 'border-box',
-                overflow: 'hidden',
+                overflow,
                 position: 'relative',
             }}
             {...rest}

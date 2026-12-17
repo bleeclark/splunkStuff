@@ -141,29 +141,35 @@ InfoButton.propTypes = {
     text: PropTypes.string.isRequired,
 };
 
-/** Text row, cell links, and info button for a chart card. Works with vizLinks and the tools object on VizCard. */
-export default function VizTools({ tools }) {
+/** Text row, cell links, and info button for a chart card. Works with vizLinks and the tools object on VizCard. `part` is `row`, `info`, or `all`. */
+export default function VizTools({ tools, part = 'all' }) {
     const cells = visibleCells(tools);
     const info = infoTextOf(tools);
-    if (!cells.length && !info) return null;
+    const showInfo = part !== 'row' && Boolean(info);
+    const showRow = part !== 'info' && cells.length > 0;
+    if (!showInfo && !showRow) return null;
     const target = tools.linkTarget === 'sameTab' ? '_self' : '_blank';
 
     return (
         <>
-            {info ? <InfoButton text={info} /> : null}
-            {cells.length ? (
+            {showInfo ? <InfoButton text={info} /> : null}
+            {showRow ? (
                 <div
+                    className="ss-profile-viz-tools"
+                    title={cells
+                        .map((cell, index) => `${cell.label || `Text${index + 1}`}: ${cell.value}`)
+                        .join(' · ')}
                     style={{
-                        display: 'flex',
-                        alignItems: 'stretch',
-                        minHeight: 28,
-                        margin: '0 8px 6px',
-                        background: 'rgba(0,0,0,0.18)',
-                        border: '1px solid rgba(255,255,255,0.18)',
-                        borderRadius: 4,
+                        height: 20,
+                        margin: '2px 12px 6px',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
                         color: 'inherit',
                         fontSize: 12,
                         fontWeight: 500,
+                        lineHeight: '20px',
+                        opacity: 0.92,
                     }}
                 >
                     {cells.map((cell, index) => {
@@ -171,44 +177,23 @@ export default function VizTools({ tools }) {
                         const value = String(cell.value);
                         const full = `${label}: ${value}`;
                         const href = cellHref(cell, tools);
-                        const inner = (
-                            <span
-                                title={full}
-                                style={{
-                                    display: 'block',
-                                    overflow: 'hidden',
-                                    whiteSpace: 'nowrap',
-                                    textOverflow: 'ellipsis',
-                                }}
+                        const piece = href ? (
+                            <a
+                                href={href}
+                                target={target}
+                                rel="noopener noreferrer"
+                                style={{ color: 'inherit', textDecoration: 'none' }}
                             >
                                 {full}
-                            </span>
+                            </a>
+                        ) : (
+                            full
                         );
                         return (
-                            <div
-                                key={`${label}-${value}`}
-                                style={{
-                                    flex: '1 1 0',
-                                    minWidth: 0,
-                                    padding: '4px 8px',
-                                    textAlign: 'center',
-                                    borderLeft:
-                                        index === 0 ? 'none' : '1px solid rgba(255,255,255,0.25)',
-                                }}
-                            >
-                                {href ? (
-                                    <a
-                                        href={href}
-                                        target={target}
-                                        rel="noopener noreferrer"
-                                        style={{ color: 'inherit', textDecoration: 'none' }}
-                                    >
-                                        {inner}
-                                    </a>
-                                ) : (
-                                    inner
-                                )}
-                            </div>
+                            <span key={`${label}-${value}`}>
+                                {index > 0 ? ' · ' : null}
+                                {piece}
+                            </span>
                         );
                     })}
                 </div>
@@ -218,6 +203,7 @@ export default function VizTools({ tools }) {
 }
 
 VizTools.propTypes = {
+    part: PropTypes.oneOf(['all', 'row', 'info']),
     tools: PropTypes.shape({
         showTextRow: PropTypes.bool,
         showInfo: PropTypes.bool,

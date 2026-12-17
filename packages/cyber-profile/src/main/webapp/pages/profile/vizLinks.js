@@ -1,5 +1,3 @@
-/** Link and text-row helpers for visualization tools. No React imports. */
-
 /** Replaces `$value$` and `$label$` in a URL or SPL template. Works with cellHref and the viz text row. */
 export function fillTemplate(template, value, label) {
     return String(template)

@@ -46,14 +46,13 @@ export default function StudioVizShell({
             <div
                 className="ss-studio-viz__header"
                 style={{
-                    background: 'linear-gradient(90deg, #0F2438 0%, #12304A 100%)',
+                    background: VIZ_HEADER,
                     padding: '7px 12px',
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: '#3DDCFF',
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    borderBottom: `1px solid ${VIZ_BORDER}`,
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: '#FFFFFF',
+                    letterSpacing: '0.01em',
+                    borderBottom: '1px solid rgba(0,0,0,0.12)',
                     fontFamily:
                         "'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif",
                 }}

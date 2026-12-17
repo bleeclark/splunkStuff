@@ -18,7 +18,6 @@ import {
 } from '../../components/visualizations/StandardSplunkViz';
 import { useProfileData } from './hooks/useProfileData';
 import { getProfileStandardCharts, isProfileDemoMode } from './data/profileDemoFeeds';
-import { trendBackground, trendDelta } from '../../lib/bgdhampTrendColors';
 import { PROFILE_DRILLDOWNS } from './data/cybersecurityDemoFeeds';
 import { useEntityOptions } from './hooks/useEntityOptions';
 import {
@@ -203,7 +202,6 @@ function asSingle(source, title) {
 }
 
 function SingleViz({ chart, height = SINGLE_H, shaded = false, unit = '' }) {
-    const shade = trendBackground(trendDelta(chart.values), '#01417F', '#DFA611');
     return (
         <EmbeddedViz title={chart.title} height={height}>
             <StandardSingleValueChart
@@ -212,7 +210,7 @@ function SingleViz({ chart, height = SINGLE_H, shaded = false, unit = '' }) {
                 unit={unit}
                 panelHeight={height}
                 fitWidth
-                sparklineAreaColor={shaded ? shade : 'transparent'}
+                sparklineAreaColor="#FFFFFF"
                 showSparklineAreaGraph={shaded}
                 sparklineStrokeColor="#FFFFFF"
             />

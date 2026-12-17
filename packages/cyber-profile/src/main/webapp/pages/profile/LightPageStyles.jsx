@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 
-export const LIGHT_PAGE_BG = '#E8EEF5';
+export const LIGHT_PAGE_BG = '#F7F8FA';
 export const LIGHT_FILTER_BG = 'transparent';
-export const LIGHT_CARD = '#F7FBFF';
-export const LIGHT_INK = '#0A1628';
-export const LIGHT_MUTED = '#4A6278';
-export const LIGHT_BORDER = '#B7C9DA';
-export const LIGHT_ACCENT = '#0B7EA4';
-export const LIGHT_SUBMIT = '#00A88A';
+export const LIGHT_CARD = '#FFFFFF';
+export const LIGHT_INK = '#1D2733';
+export const LIGHT_MUTED = '#6B7785';
+export const LIGHT_BORDER = '#D5D9DE';
+export const LIGHT_ACCENT = '#01417F';
+export const LIGHT_SUBMIT = '#5BA85A';
 
 const LIGHT_STYLE_ID = 'ss-cyber-profile-light-page';
 
@@ -16,9 +16,7 @@ const LIGHT_CSS = `
   min-height: 100vh;
   width: 100%;
   box-sizing: border-box;
-  background:
-    radial-gradient(900px 360px at 0% 0%, rgba(11, 126, 164, 0.10), transparent 55%),
-    ${LIGHT_PAGE_BG};
+  background: ${LIGHT_PAGE_BG};
   color: ${LIGHT_INK};
   padding: 18px 24px 40px;
   font-family: 'Splunk Platform Sans', 'Proxima Nova', Roboto, Droid, 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -48,6 +46,17 @@ const LIGHT_CSS = `
   background: transparent;
   border: 0;
   border-radius: 0;
+  overflow: visible;
+}
+.ss-profile-light-filter > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.ss-profile-light-filter [role="combobox"],
+.ss-profile-light-filter input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .ss-profile-light-filter label {
   display: block;
